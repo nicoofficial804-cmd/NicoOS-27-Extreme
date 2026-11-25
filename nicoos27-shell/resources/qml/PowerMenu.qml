@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import NicoOS.I18n 1.0
 
 // Menu di spegnimento a tutto schermo. Le azioni distruttive (esci,
 // riavvia, spegni) richiedono un secondo clic/Invio entro 3 s; sospendi e
@@ -15,11 +16,11 @@ Rectangle {
     property string armed: ""
 
     readonly property var actions: [
-        { id: "suspend",  label: "Sospendi", icon: "qrc:/nicoos/icons/sleep.svg",  confirm: false },
-        { id: "lock",     label: "Blocca",   icon: "qrc:/nicoos/icons/lock.svg",   confirm: false },
-        { id: "logout",   label: "Esci",     icon: "qrc:/nicoos/icons/logout.svg", confirm: true },
-        { id: "reboot",   label: "Riavvia",  icon: "qrc:/nicoos/icons/reboot.svg", confirm: true },
-        { id: "poweroff", label: "Spegni",   icon: "qrc:/nicoos/icons/power.svg",  confirm: true }
+        { id: "suspend",  label: I18n.t("power.suspend"),  icon: "qrc:/nicoos/icons/sleep.svg",  confirm: false },
+        { id: "lock",     label: I18n.t("power.lock"),     icon: "qrc:/nicoos/icons/lock.svg",   confirm: false },
+        { id: "logout",   label: I18n.t("power.logout"),   icon: "qrc:/nicoos/icons/logout.svg", confirm: true },
+        { id: "reboot",   label: I18n.t("power.reboot"),   icon: "qrc:/nicoos/icons/reboot.svg", confirm: true },
+        { id: "poweroff", label: I18n.t("power.poweroff"), icon: "qrc:/nicoos/icons/power.svg",  confirm: true }
     ]
 
     function trigger(i) {
@@ -72,7 +73,7 @@ Rectangle {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "Cosa vuoi fare?"
+            text: I18n.t("power.title")
             color: "#e3272b"
             font.pixelSize: 26
             font.weight: Font.Light
@@ -114,7 +115,7 @@ Rectangle {
                         }
                         Text {
                             Layout.alignment: Qt.AlignHCenter
-                            text: card.isArmed ? "Conferma?" : modelData.label
+                            text: card.isArmed ? I18n.t("power.confirm") : modelData.label
                             color: "#e3272b"
                             font.pixelSize: 15
                             font.weight: card.isArmed ? Font.DemiBold : Font.Normal
@@ -138,7 +139,7 @@ Rectangle {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "Esc per annullare   ·   ← → e Invio, oppure 1–5"
+            text: I18n.t("power.hint")
             color: Qt.rgba(0.89, 0.15, 0.17, 0.4)
             font.pixelSize: 12
         }

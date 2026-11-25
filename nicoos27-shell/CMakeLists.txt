@@ -70,6 +70,7 @@ set(SOURCES
     src/shell/ShellApplication.cpp
     src/shell/ShellController.cpp
     src/system/ConfigManager.cpp
+    src/system/I18n.cpp
     src/system/QuickActions.cpp
     src/system/SystemMonitor.cpp
     src/system/WallpaperManager.cpp
@@ -89,6 +90,7 @@ set(HEADERS
     include/nicoos/ControlCenterWindow.hpp
     include/nicoos/FuzzyMatcher.hpp
     include/nicoos/HyprlandEventListener.hpp
+    include/nicoos/I18n.hpp
     include/nicoos/HyprlandIPC.hpp
     include/nicoos/LauncherWindow.hpp
     include/nicoos/LayerSurfaceWindow.hpp

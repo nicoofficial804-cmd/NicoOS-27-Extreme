@@ -96,9 +96,9 @@ fail() {
 
         if [ -e /run/nicoos/console-active ]; then
             # La sessione resta viva finché la Shell di emergenza è aperta.
-            # Se uscisse subito, SDDM tornerebbe al greeter e sulla live, dove
-            # l'autologin ha Relogin=true, riavvierebbe subito la sessione:
-            # l'utente perderebbe la shell appena aperta.
+            # Se uscisse subito, SDDM tornerebbe al greeter sulla propria VT
+            # mentre il soccorso è ancora in uso su un'altra: l'utente
+            # perderebbe di vista la shell appena aperta.
             while [ -e /run/nicoos/console-active ]; do
                 # Se il servizio muore senza poter eseguire il proprio trap (per
                 # esempio con un SIGKILL), il file resterebbe lì e la sessione

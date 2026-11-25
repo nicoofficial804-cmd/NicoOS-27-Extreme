@@ -1,5 +1,6 @@
 #include "nicoos/PowerActions.hpp"
 #include "nicoos/ConfigManager.hpp"
+#include "nicoos/I18n.hpp"
 #include "nicoos/HyprlandIPC.hpp"
 #include "nicoos/Notify.hpp"
 #include "nicoos/ProcessUtil.hpp"
@@ -138,8 +139,8 @@ input-field {
     fail_color = rgba(ff5c5cee) rgba(ff8a5cee) 40deg
     fade_on_empty = false
     rounding = -1
-    placeholder_text = Password
-    fail_text = Password errata ($ATTEMPTS)
+    placeholder_text = @PLACEHOLDER@
+    fail_text = @FAIL_TEXT@ ($ATTEMPTS)
     fail_timeout = 2000
     fail_transition = 250
     position = 0, -100
@@ -199,8 +200,8 @@ input-field {
     font_family = @FONT@
     fade_on_empty = false
     rounding = -1
-    placeholder_text = Password
-    fail_text = Password errata ($ATTEMPTS)
+    placeholder_text = @PLACEHOLDER@
+    fail_text = @FAIL_TEXT@ ($ATTEMPTS)
     position = 0, -60
     halign = center
     valign = center
@@ -233,6 +234,8 @@ QString renderHyprlockConfig(const char* tmpl = kHyprlockTemplate) {
     QString text = QString::fromUtf8(tmpl);
     text.replace(QStringLiteral("@ACCENT@"), accent);
     text.replace(QStringLiteral("@FONT@"), font);
+    text.replace(QStringLiteral("@PLACEHOLDER@"), I18n::text("lock.placeholder"));
+    text.replace(QStringLiteral("@FAIL_TEXT@"), I18n::text("lock.wrong_password"));
     text.replace(QStringLiteral("\n@BACKGROUND@"), background.isEmpty() ? QString() : "\n" + background);
     return text;
 }
@@ -501,12 +504,13 @@ void PowerActions::lockUnavailable(const QStringList& failures) {
     QProcess::startDetached("loginctl", {"lock-session"});
 
     if (failures.isEmpty()) {
-        notifyUser("Nessun blocco schermo installato",
-                   "Installa hyprlock (o swaylock): sudo pacman -S hyprlock");
+        notifyUser(I18n::text("power.no_locker_title"),
+                   I18n::text("power.no_locker_body"));
         emit actionFailed("lock", "nessun blocco schermo installato");
     } else {
-        notifyUser("Blocco schermo non riuscito",
-                   failures.join('\n') + "\nLog: ~/.cache/nicoos/lock.log");
+        notifyUser(I18n::text("power.lock_failed_title"),
+                   failures.join('\n') + "\n" + I18n::text("power.log_label")
+                       + ": ~/.cache/nicoos/lock.log");
         emit actionFailed("lock", failures.join("; "));
     }
 }
@@ -559,7 +563,8 @@ void PowerActions::scheduleLogoutFallbacks() {
         else QProcess::startDetached("pkill", {"-x", "Hyprland"});
     });
     QTimer::singleShot(7000, this, [this] {
-        notifyUser("Uscita non riuscita", "Hyprland non si e' chiuso. Prova da terminale: hyprctl dispatch exit");
+        notifyUser(I18n::text("power.logout_failed_title"),
+                   I18n::text("power.logout_failed_body"));
         emit actionFailed("logout", "il compositore non è uscito");
     });
 }

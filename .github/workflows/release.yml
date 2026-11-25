@@ -1,0 +1,93 @@
+name: Release
+
+# Costruisce, prova e firma la ISO quando viene pubblicato un tag `v*`.
+#
+# Gira su un builder self-hosted perché build.sh usa namespace utente non
+# privilegiati e il test di avvio vuole /dev/kvm: i runner GitHub ospitati non
+# li forniscono. Label attesa: self-hosted, linux, x64, nicoos-builder.
+#
+# Secret richiesti:
+#   NICOOS_GPG_PRIVATE_KEY  chiave privata ASCII-armored
+#   NICOOS_GPG_PASSPHRASE   passphrase della chiave (facoltativa)
+# Variabile richiesta:
+#   NICOOS_GPG_KEY          fingerprint della chiave di firma
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: ISO firmata
+    runs-on: [self-hosted, linux, x64, nicoos-builder]
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Importa la chiave di firma
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.NICOOS_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n ${GPG_PRIVATE_KEY:-} ]] || { echo "secret NICOOS_GPG_PRIVATE_KEY assente"; exit 1; }
+          install -d -m 700 "$RUNNER_TEMP/gnupg"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+      - name: Verifica la configurazione di firma
+        env:
+          NICOOS_GPG_KEY: ${{ vars.NICOOS_GPG_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n ${NICOOS_GPG_KEY:-} ]] \
+              || { echo "variabile NICOOS_GPG_KEY assente: una release non firmata non viene pubblicata"; exit 1; }
+
+      - name: Controlli preliminari
+        run: ./build.sh --check
+
+      - name: Compila, prova in QEMU e firma
+        env:
+          NICOOS_GPG_KEY: ${{ vars.NICOOS_GPG_KEY }}
+          NICOOS_GPG_PASSPHRASE: ${{ secrets.NICOOS_GPG_PASSPHRASE }}
+          NICOOS_SMOKE_TEST: "1"
+          NICOOS_SMOKE_TIMEOUT: "600"
+        run: ./build.sh
+
+      - name: Verifica le firme prodotte
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          shopt -s nullglob
+          sigs=(out/*.sig)
+          (( ${#sigs[@]} > 0 )) || { echo "nessuna firma prodotta in out/"; exit 1; }
+          for sig in "${sigs[@]}"; do
+              src=${sig%.sig}
+              gpg --batch --verify "$sig" "$src"
+          done
+
+      - name: Pubblica la release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/*.iso
+            out/*.iso.sha256
+            out/*.iso.manifest
+            out/*.sig
+          fail_on_unmatched_files: true
+
+      - name: Conserva il log del test di avvio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-${{ github.ref_name }}
+          path: .build/last-smoke.log
+          if-no-files-found: ignore
+          retention-days: 14

@@ -24,4 +24,11 @@ done
 
 # Lo stesso comando usato dall'hook di Hyprland (README_SHELL.md).
 echo "[nicoos-ensure-shell] la shell non è partita dall'hook di Hyprland, la avvio" >&2
-exec env LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software /usr/bin/nicoos-shell
+
+# Il rendering software serve solo dove la GPU emulata non riesce a passare
+# buffer validi a Qt (macchine virtuali, vedi README_SHELL.md): su hardware
+# reale sarebbe un degrado inutile di un desktop sano.
+if systemd-detect-virt --quiet 2>/dev/null; then
+    exec env LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software /usr/bin/nicoos-shell
+fi
+exec /usr/bin/nicoos-shell

@@ -5,9 +5,12 @@ Wayland** e una shell proprietaria scritta in C++20/Qt6. La ISO è un ambiente
 live completo e avviabile che contiene già l'intero sistema: l'installer non
 scarica pacchetti, scompatta lo stesso root file system sul disco.
 
-NicoOS è distribuita **solo in italiano**: la locale generata è unicamente
-`it_IT.UTF-8`, l'installer e i menu sono in italiano e la documentazione è in
-italiano. La tastiera predefinita è `it`.
+NicoOS è **multilingue**: le lingue supportate sono **italiano** (predefinito),
+**inglese**, **francese**, **spagnolo** e **tedesco**. L'installer lascia
+scegliere la lingua del sistema installato, e la shell, i menu e i messaggi di
+sistema seguono quella scelta; la lingua della shell viene da `LANG` (si può
+forzare con `NICOOS_LANG=de nicoos-shell`). La documentazione è in italiano e
+la tastiera predefinita è `it`, modificabile durante l'installazione.
 
 ---
 
@@ -73,9 +76,11 @@ versione per versione sono in [`nicoos27-shell/CHANGELOG.md`](nicoos27-shell/CHA
 ├── nicoos27extreme.png        # marchio ufficiale: fonte dei logo Plymouth/SDDM/Calamares
 ├── logo.png                   # banner orizzontale "NicoOS 27 EXTREME"
 ├── tools/make-branding.py    # genera sfondo, logo, splash e asset Plymouth
+├── tools/check-profile.py    # verifica di coerenza del profilo e di Calamares
 ├── wallpapers/               # sfondi inclusi nella ISO (README dedicato)
-├── build/                    # pipeline di build: steps/, lib/, bin/ (versionata)
-├── out/                      # ISO prodotta e relativo .sha256
+├── build/                    # pipeline di build: steps/, lib/, bin/, i18n/ (versionata)
+├── .github/workflows/ci.yml  # controlli automatici su sintassi, YAML e profilo
+├── out/                      # ISO prodotta, .sha256 e manifest della build
 └── .build/                   # solo stato locale della build — NON versionato
 ```
 
@@ -94,6 +99,7 @@ versione per versione sono in [`nicoos27-shell/CHANGELOG.md`](nicoos27-shell/CHA
 ./build.sh              # compila tutto ciò che manca, poi la ISO
 ./build.sh --clean      # ricompila da zero pacchetti e ISO
 ./build.sh --branding   # rigenera solo gli asset grafici
+./build.sh --check      # solo i controlli preliminari (host, spazio, profilo)
 ./build.sh --help
 ```
 
@@ -107,7 +113,10 @@ versione per versione sono in [`nicoos27-shell/CHANGELOG.md`](nicoos27-shell/CHA
 2. **Toolchain** (`build/steps/01-toolchain.sh`) — prepara una volta sola un
    chroot Arch con `base-devel`, CMake, Qt6 e le dipendenze dell'installer.
 3. **Calamares 3.4.2** (`build/steps/02-calamares.sh`) — compila l'installer
-   dai sorgenti nel chroot e lo mette in stage.
+   dai sorgenti nel chroot e lo mette in stage. Prima della compilazione
+   applica `build/i18n/calamares_it_IT.ts`, la traduzione italiana completata
+   (le 83 stringhe che upstream lascia vuote): il `.qm` viene compilato e
+   incorporato nel binario, e lo step si ferma se il file torna incompleto.
 4. **Shell** (`build/steps/03-shell.sh`) — compila `nicoos27-shell` in
    `Release` con Ninja, prefisso `/usr`, e verifica che il binario usi
    davvero `layer-shell-qt`. Lo stage viene riusato: se un sorgente della
@@ -119,26 +128,93 @@ versione per versione sono in [`nicoos27-shell/CHANGELOG.md`](nicoos27-shell/CHA
 6. **Profilo** — genera `archiso/pacman.conf` dal template, copia
    `./wallpapers/*` in `/usr/share/nicoos/wallpapers` e inserisce il pacchetto
    della shell nel root file system live.
-7. **ISO** — esegue `mkarchiso` (squashfs zstd, livello 12) e pubblica il
-   risultato con nome definitivo.
+7. **ISO** — esegue `mkarchiso` (squashfs zstd, livello 12) in una cartella di
+   staging, verifica l'immagine prodotta (struttura ISO, `vmlinuz-linux` e
+   `airootfs.sfs` presenti) e solo allora la pubblica con nome definitivo,
+   checksum e manifest.
 
 ### Output e verifica
 
 ```bash
 out/NicoOS-27-Extreme-x86_64.iso
 out/NicoOS-27-Extreme-x86_64.iso.sha256
+out/NicoOS-27-Extreme-x86_64.iso.manifest
 ```
 
 ```bash
 cd out && sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256
 ```
 
-La ISO non è versionata: in `out/` è presente solo il checksum dell'ultima
-build pubblicata. La build seleziona l'immagine **più recente per data di
-modifica**, non per nome, così una ISO vecchia rimasta nella cartella non può
-essere pubblicata per errore.
+### Test di avvio e firma
+
+```bash
+NICOOS_SMOKE_TEST=1 ./build.sh                 # avvia la ISO in QEMU e pretende il desktop
+NICOOS_GPG_KEY=<fingerprint> ./build.sh        # firma ISO, checksum e manifest (.sig)
+tools/smoke-test-iso.sh out/NicoOS-27-Extreme-x86_64.iso
+```
+
+Il test di avvio estrae kernel e initramfs dalla ISO, li avvia in QEMU con
+`console=ttyS0 nicoos.smoke=1` e aspetta `NICOOS_SMOKE: OK`, che
+`nicoos-smoke-marker.service` scrive solo quando SDDM ha avviato Hyprland e
+`nicoos-shell`. Un panic o l'assenza del marcatore fanno fallire il test, che
+in `build.sh` gira **prima** della pubblicazione in `out/`. La passphrase della
+chiave, se serve, si passa in `NICOOS_GPG_PASSPHRASE` (via stdin, mai in
+`ps`); il manifest registra `signed=yes|no` e il fingerprint usato.
+
+Verifica di una release scaricata:
+
+```bash
+gpg --verify NicoOS-27-Extreme-x86_64.iso.sig NicoOS-27-Extreme-x86_64.iso
+sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256
+```
+
+La build pubblica l'immagine **solo dopo averla verificata**: `mkarchiso`
+lavora in `.build/iso-out`, l'immagine viene controllata (ISO leggibile,
+`vmlinuz-linux` e `airootfs.sfs` presenti, dimensione minima) e solo allora
+spostata in `out/` con un `mv` atomico. Una build interrotta non lascia ISO
+parziali e **non distrugge l'ultima ISO buona**, che resta in `out/` finché la
+nuova non è pronta.
+
+Il manifest accanto all'immagine registra nome, sha256, dimensione, data,
+commit git (con lo stato del worktree) e versioni di `nicoos-shell`,
+Calamares e archiso: serve a risalire esattamente a cosa è stato pubblicato.
+
+Un lock (`.build/build.lock`) impedisce due build contemporanee, che
+scriverebbero sulle stesse cartelle di lavoro. Prima di iniziare vengono
+controllati gli strumenti dell'host, i namespace utente, la coerenza del
+profilo (`tools/check-profile.py`) e lo spazio libero (6 GB,
+`NICOOS_MIN_FREE_GB` per cambiarlo).
 
 ---
+
+## Rilascio
+
+Le release si costruiscono su un builder **self-hosted**, perché `build.sh` usa
+namespace utente non privilegiati e il test di avvio vuole `/dev/kvm`: i
+runner GitHub ospitati non li forniscono.
+
+1. `git tag v27.N && git push origin v27.N`.
+2. `.github/workflows/release.yml` (label `self-hosted`, `linux`, `x64`,
+   `nicoos-builder`) esegue `./build.sh` con `NICOOS_SMOKE_TEST=1`, firma ISO,
+   checksum e manifest, verifica le firme e crea la release GitHub con gli
+   asset.
+3. Servono i secret `NICOOS_GPG_PRIVATE_KEY` e, se la chiave ha una
+   passphrase, `NICOOS_GPG_PASSPHRASE`, più la variabile `NICOOS_GPG_KEY` con
+   il fingerprint della chiave pubblicata.
+
+`.github/workflows/iso.yml` fa la stessa build (senza release) ogni sabato e su
+richiesta, conservando ISO, checksum, manifest e log seriale come artifact.
+
+### Aggiornamenti del sistema installato
+
+L'installer toglie `[nicoos]` dal `pacman.conf` della destinazione: quel
+repository vive solo durante la build. `nicoos-shell` resta un pacchetto
+pacman tracciato (`pacman -Q nicoos-shell`) e si aggiorna installando il
+pacchetto della ISO più recente:
+
+```bash
+sudo pacman -U nicoos-shell-<versione>-x86_64.pkg.tar.zst
+```
 
 ## Provare la ISO e installare
 
@@ -156,9 +232,9 @@ della schermata grafica.
 | Password | `nicoos` |
 | `sudo` | senza password (solo live) |
 | `root` | bloccato di proposito, si usa `sudo` |
-| Autologin | attivo e permanente su SDDM (solo live, `Relogin=true`) |
+| Autologin | attivo su SDDM al primo avvio (solo live, `Relogin=false`): dopo `Esci` compare il greeter |
 | Tastiera | `it` |
-| Lingua | italiano (`it_IT.UTF-8`) |
+| Lingua | italiano (`it_IT.UTF-8`) predefinito; installer e desktop anche in inglese, francese, spagnolo e tedesco |
 
 L'installer si trova nel menu applicazioni (**“Installa NicoOS 27 Extreme”**)
 oppure si avvia da terminale con `nicoos-installer`.
@@ -184,6 +260,9 @@ destinazione da Calamares) rendono il sistema autonomo:
   con `lsinitcpio`;
 - rimossi installer e pacchetti solo-live (`calamares`, `kpmcore`, `memtest`,
   `mkinitcpio-archiso`, …);
+- rimosso il repository `[nicoos]` della build da `/etc/pacman.conf` (esiste
+  solo con `Server = file://…` durante la build e bloccherebbe `pacman -Syu`);
+  la shell resta un pacchetto tracciato da pacman;
 - kernel copiato in `/boot/vmlinuz-linux`, GRUB rigenerato senza parametri
   della ISO;
 - SDDM con tema NicoOS e sessione `nicoos` predefinita, servizi attivi
@@ -393,7 +472,7 @@ La versione completa e commentata è in
   è nel root file system live finisce anche nel sistema installato.
 - **Configurazioni di sistema** — l'overlay in `archiso/airootfs/` viene
   copiato nell'immagine; `customize_airootfs.sh` crea l'utente live, abilita i
-  servizi, configura mirror e keyring di pacman, genera la locale italiana e
+  servizi, configura mirror e keyring di pacman, genera le cinque locale e
   disattiva `systemd-firstboot`.
 - **Shell** — modifica `nicoos27-shell/` e rilancia `./build.sh`: il controllo
   sulle date ricompila la shell solo se serve. Per una build fuori dall'ISO:
@@ -448,7 +527,11 @@ repository.
   (`/org/bluez/hci0`); i sistemi con più adattatori non vengono enumerati.
 - **Wi-Fi**: l'elenco delle reti viene da `nmcli` (`WifiScanner`), mentre
   `NetworkManagerClient` descrive solo la connessione corrente.
-- **Solo italiano**: non esistono altre locale nell'immagine, per scelta.
+- **Traduzioni**: l'immagine include italiano, inglese, francese, spagnolo e
+  tedesco per installazione, shell e messaggi di sistema; l'italiano di
+  Calamares è completato in `build/i18n/` (83 stringhe lasciate vuote da
+  upstream), mentre le applicazioni di terze parti usano le proprie
+  traduzioni.
 - **Installazione offline**: la ISO installa ciò che contiene; per software
   aggiuntivo si usa `pacman` dopo il primo avvio.
 

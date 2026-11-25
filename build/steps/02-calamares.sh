@@ -19,7 +19,18 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../lib" && pwd)/common.sh"
 SRC=$B/src/calamares
 STAGE=$B/stage/calamares
 META=$SRC/.nicoos-meta
+CAL_TS=$PROJ/build/i18n/calamares_it_IT.ts
 AUR_SNAPSHOT=${NICOOS_AUR_SNAPSHOT:-https://aur.archlinux.org/cgit/aur.git/snapshot/calamares.tar.gz}
+
+# Calamares 3.4.2 lascia 83 stringhe non tradotte in it_IT. Il file in
+# build/i18n/ è la versione upstream completata: viene copiato sopra il
+# sorgente prima della compilazione, così calamares_qrc_translations compila
+# il .qm aggiornato e lo incorpora nel binario (nessun .qm a runtime).
+[[ -f $CAL_TS ]] || die "traduzione italiana di Calamares assente: $CAL_TS"
+if grep -q 'type="unfinished"' "$CAL_TS"; then
+    die "traduzione italiana incompleta: $CAL_TS contiene stringhe non tradotte"
+fi
+CAL_TS_SHA256=$(sha256sum "$CAL_TS" | cut -d' ' -f1)
 
 # La lista dei moduli esclusi è quella del PKGBUILD AUR (build(), variabile
 # _skip_modules). Viene confrontata con il PKGBUILD scaricato più sotto:
@@ -32,7 +43,8 @@ if [[ -x $STAGE/usr/bin/calamares && -f $META ]] && (( ! ${NICOOS_FORCE:-0} )); 
     # shellcheck disable=SC1090
     source "$META"
     if [[ ${NICOOS_CALAMARES_PKGVER:-} == "$NICOOS_CALAMARES_VERSION" \
-       && ${NICOOS_CALAMARES_PKGREL:-} == "$NICOOS_CALAMARES_PKGREL" ]]; then
+       && ${NICOOS_CALAMARES_PKGREL:-} == "$NICOOS_CALAMARES_PKGREL" \
+       && ${NICOOS_CALAMARES_IT_SHA256:-} == "$CAL_TS_SHA256" ]]; then
         log "Calamares ${NICOOS_CALAMARES_PKGVER}-${NICOOS_CALAMARES_PKGREL} già in stage"
         exit 0
     fi
@@ -115,6 +127,11 @@ done
 upstream=$srcdir/calamares-$pkgver
 [[ -d $upstream ]] || die "sorgente Calamares non trovato in $upstream"
 
+# Traduzione italiana completata: sostituisce il file upstream (che resta
+# intatto in .build/cache/src) prima della configurazione CMake.
+log "applico la traduzione italiana completata ($CAL_TS)"
+install -m644 -- "$CAL_TS" "$upstream/lang/calamares_it_IT.ts"
+
 # ---------------------------------------------------------------------------
 # 3. Compilazione nel chroot
 # ---------------------------------------------------------------------------
@@ -181,6 +198,11 @@ compgen -G "$STAGE/usr/lib/libcalamares.so*"   >/dev/null \
 compgen -G "$STAGE/usr/lib/libcalamaresui.so*" >/dev/null \
     || die "libcalamaresui non installata in $STAGE/usr/lib"
 
+# La traduzione italiana patchata deve essere stata compilata da lrelease:
+# il .qm viene poi incorporato nel binario da calamares_qrc_translations.
+[[ -f $upstream/build/lang/calamares_it_IT.qm ]] \
+    || die "traduzione italiana non compilata: $upstream/build/lang/calamares_it_IT.qm assente"
+
 # Le librerie di Calamares sono nello stage, non nel chroot: ldd deve
 # cercarle esplicitamente lì, altrimenti le segnala come mancanti.
 if ldd_out=$(chroot_run "$B/root" /usr/bin/env LD_LIBRARY_PATH="$STAGE/usr/lib" \
@@ -190,6 +212,7 @@ if ldd_out=$(chroot_run "$B/root" /usr/bin/env LD_LIBRARY_PATH="$STAGE/usr/lib" 
         die "Calamares ha librerie condivise non risolte nel chroot"
     fi
 else
+    printf '%s\n' "$ldd_out" >&2
     die "ldd di Calamares è fallito nel chroot"
 fi
 
@@ -201,9 +224,11 @@ fi
     printf 'NICOOS_CALAMARES_LICENSE=%q\n' "${license[0]}"
     printf 'NICOOS_CALAMARES_ARCH=%q\n' "x86_64"
     printf 'NICOOS_CALAMARES_DEPENDS=(%s)\n' "$(printf '%q ' "${depends[@]}")"
+    printf 'NICOOS_CALAMARES_IT_SHA256=%q\n' "$CAL_TS_SHA256"
 } >"$META"
 
 log "Calamares $pkgver-$pkgrel in stage"
 printf '    binario : %s\n' "$STAGE/usr/bin/calamares"
 printf '    moduli  : %s\n' "$(find "$STAGE/usr/lib/calamares/modules" -mindepth 1 -maxdepth 1 -type d | wc -l)"
 printf '    stage   : %s\n' "$STAGE"
+printf '    it_IT   : %s\n' "traduzione completata (0 stringhe non tradotte)"

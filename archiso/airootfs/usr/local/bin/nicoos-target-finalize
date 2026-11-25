@@ -45,6 +45,30 @@ if [ -f /etc/mkinitcpio.conf.d/archiso.conf ]; then
 fi
 
 # ---------------------------------------------------------------------------
+# 1b. pacman deve poter aggiornare il sistema
+# ---------------------------------------------------------------------------
+# Il repository [nicoos] esiste solo durante la build (file://): se resta nel
+# pacman.conf installato, ogni `pacman -Sy`/`-Syu` fallisce. target-prepare lo
+# rimuove; qui si verifica che sia davvero sparito e che la shell resti un
+# pacchetto tracciato.
+if [ -f /etc/pacman.conf ] && grep -q '^\[nicoos\]' /etc/pacman.conf; then
+    awk '
+        /^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[nicoos\]/) }
+        !skip
+    ' /etc/pacman.conf > /etc/pacman.conf.nicoos-tmp \
+        && chmod 0644 /etc/pacman.conf.nicoos-tmp \
+        && mv /etc/pacman.conf.nicoos-tmp /etc/pacman.conf
+    warn "rimosso il repository [nicoos] rimasto da /etc/pacman.conf"
+fi
+if [ -f /etc/pacman.conf ] && grep -q '^\[nicoos\]' /etc/pacman.conf; then
+    die "/etc/pacman.conf contiene ancora il repository [nicoos] della build: pacman non potrebbe aggiornare"
+fi
+if ! pacman -Q nicoos-shell >/dev/null 2>&1; then
+    die "nicoos-shell non risulta un pacchetto tracciato dal sistema installato"
+fi
+log "pacman.conf senza repository di build; nicoos-shell è tracciato da pacman"
+
+# ---------------------------------------------------------------------------
 # 2. Contenuto del desktop
 # ---------------------------------------------------------------------------
 missing=0

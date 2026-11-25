@@ -227,12 +227,14 @@ if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# 8. Lingua: solo italiano
+# 8. Lingue supportate
 # ---------------------------------------------------------------------------
-# /etc/locale.gen contiene unicamente it_IT.UTF-8 e /etc/locale.conf imposta
-# LANG=it_IT.UTF-8: genera la locale, così l'immagine live e Calamares sono in
-# italiano.
-log "generazione della locale italiana (it_IT.UTF-8)"
+# /etc/locale.gen contiene it_IT.UTF-8 (predefinita), en_US.UTF-8,
+# fr_FR.UTF-8, es_ES.UTF-8 e de_DE.UTF-8; /etc/locale.conf imposta
+# LANG=it_IT.UTF-8. Genera tutte le locale: l'installer lascia scegliere la
+# lingua del sistema installato e la shell NicoOS traduce la propria
+# interfaccia in base a LANG.
+log "generazione delle locale (it_IT, en_US, fr_FR, es_ES, de_DE)"
 locale-gen
 
 # ---------------------------------------------------------------------------

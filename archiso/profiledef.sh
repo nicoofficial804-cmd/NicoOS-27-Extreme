@@ -30,5 +30,6 @@ file_permissions=(
   ["/usr/local/bin/nicoos-ensure-shell"]="0:0:755"
   ["/usr/local/bin/nicoos-target-prepare"]="0:0:755"
   ["/usr/local/bin/nicoos-target-finalize"]="0:0:755"
+  ["/usr/local/bin/nicoos-smoke-marker"]="0:0:755"
   ["/root/customize_airootfs.sh"]="0:0:755"
 )

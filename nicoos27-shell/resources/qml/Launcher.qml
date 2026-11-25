@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import NicoOS.I18n 1.0
 
 Rectangle {
     id: root
@@ -78,7 +79,7 @@ Rectangle {
 
                     Text {
                         visible: searchInput.text.length === 0
-                        text: "Cerca applicazioni…"
+                        text: I18n.t("launcher.search")
                         color: Qt.rgba(0.89, 0.15, 0.17, 0.35)
                         font.pixelSize: 16
                         anchors.verticalCenter: parent.verticalCenter

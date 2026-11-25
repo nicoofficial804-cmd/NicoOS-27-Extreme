@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import NicoOS.I18n 1.0
 
 Rectangle {
     id: root
@@ -47,17 +48,17 @@ Rectangle {
             spacing: 10
             ColumnLayout {
                 spacing: 2
-                Text { text: "Sfondi"; color: "#e3272b"; font.pixelSize: 22; font.weight: Font.DemiBold }
+                Text { text: I18n.t("wallpapers.title"); color: "#e3272b"; font.pixelSize: 22; font.weight: Font.DemiBold }
                 Text {
-                    text: grid.count + (grid.count === 1 ? " immagine" : " immagini")
+                    text: I18n.t(grid.count === 1 ? "wallpapers.count_one" : "wallpapers.count_many", [grid.count])
                     color: Qt.rgba(0.89, 0.15, 0.17, 0.5)
                     font.pixelSize: 12
                 }
             }
             Item { Layout.fillWidth: true }
-            PillButton { icon: "qrc:/nicoos/icons/bolt.svg"; label: "Casuale"; onClicked: wallpapers.applyRandom() }
-            PillButton { label: "Aggiorna"; onClicked: wallpapers.refresh() }
-            PillButton { icon: "qrc:/nicoos/icons/close.svg"; label: "Chiudi"; onClicked: surface.hideSurface() }
+            PillButton { icon: "qrc:/nicoos/icons/bolt.svg"; label: I18n.t("wallpapers.random"); onClicked: wallpapers.applyRandom() }
+            PillButton { label: I18n.t("wallpapers.refresh"); onClicked: wallpapers.refresh() }
+            PillButton { icon: "qrc:/nicoos/icons/close.svg"; label: I18n.t("wallpapers.close"); onClicked: surface.hideSurface() }
         }
 
         GridView {
@@ -141,7 +142,7 @@ Rectangle {
                 visible: grid.count === 0
                 anchors.centerIn: parent
                 horizontalAlignment: Text.AlignHCenter
-                text: "Nessuno sfondo trovato.\nMetti le immagini in Immagini/Wallpapers\noppure in ~/.config/nicoos/wallpapers"
+                text: I18n.t("wallpapers.empty")
                 color: Qt.rgba(0.89, 0.15, 0.17, 0.5)
                 font.pixelSize: 13
                 lineHeight: 1.3
@@ -152,7 +153,7 @@ Rectangle {
             visible: !wallpapers.available
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: "Per applicare gli sfondi installa swaybg (o swww)"
+            text: I18n.t("wallpapers.missing_tool")
             color: "#ffb86b"
             font.pixelSize: 12
         }

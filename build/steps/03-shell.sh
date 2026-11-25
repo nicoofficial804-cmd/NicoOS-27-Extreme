@@ -73,6 +73,7 @@ if ldd_out=$(chroot_run "$B/root" /usr/bin/ldd "$STAGE/usr/bin/nicoos-shell" 2>&
     grep -q 'libLayerShellQtInterface' <<<"$ldd_out" || \
         die "nicoos-shell non è collegata a libLayerShellQtInterface: layer-shell non attivo"
 else
+    printf '%s\n' "$ldd_out" >&2
     die "ldd di nicoos-shell è fallito nel chroot"
 fi
 

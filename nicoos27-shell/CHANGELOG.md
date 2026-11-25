@@ -3,6 +3,13 @@
 ## Non rilasciato
 
 ### Aggiunto
+- **Interfaccia multilingue.** Pannello, launcher, centro di controllo, menu di
+  alimentazione, appunti, sfondi e panoramica sono tradotti in italiano,
+  inglese, francese, spagnolo e tedesco. La lingua segue la locale della
+  sessione (`LANG`, quindi quella scelta nell'installer); `NICOOS_LANG=de
+  nicoos-shell` la forza per una prova. I cataloghi (`resources/i18n/*.json`)
+  sono compilati nel binario: l'italiano è la base e le altre lingue lo
+  sovrascrivono, così una chiave mancante non mostra mai un nome tecnico.
 - **Aree di lavoro sempre presenti.** La shell elencava solo le aree che
   Hyprland teneva in vita; poiché Hyprland distrugge un'area vuota appena la si
   lascia, in pratica restava un solo puntino e non c'era modo di trascinare una
@@ -11,6 +18,10 @@
   vive — comprese aree con nome o con id oltre N. Cambio area, clic sul puntino
   e trascinamento creano davvero l'area in Hyprland, che resta quindi una
   normale area del compositore e non uno stato interno della shell.
+
+- **Testi di sistema tradotti ovunque.** Anche il greeter SDDM, la schermata
+  di blocco e le notifiche di blocco, registrazione, sfondi e appunti seguono
+  la lingua di sistema: prima erano stringhe italiane fisse nel codice.
 
 ## 1.2.2
 

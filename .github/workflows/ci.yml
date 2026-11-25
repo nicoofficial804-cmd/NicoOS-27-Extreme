@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    name: Controlli statici
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sintassi degli script bash
+        run: |
+          set -euo pipefail
+          mapfile -t scripts < <(git ls-files '*.sh' 'build/bin/*' 'build/lib/*' 'build/steps/*' \
+              'archiso/airootfs/usr/local/bin/*')
+          (( ${#scripts[@]} > 0 )) || { echo "nessuno script trovato"; exit 1; }
+          for f in "${scripts[@]}"; do
+              bash -n "$f"
+          done
+          echo "Sintassi verificata: ${#scripts[@]} script"
+
+      - name: Permessi di esecuzione della pipeline
+        run: |
+          set -euo pipefail
+          mapfile -t entrypoints < <(git ls-files 'build.sh' 'build/bin/*' 'build/steps/*')
+          for f in "${entrypoints[@]}"; do
+              [[ -x $f ]] || { echo "non eseguibile: $f"; exit 1; }
+          done
+          echo "Eseguibili verificati: ${#entrypoints[@]} file"
+
+      - name: ShellCheck
+        run: |
+          set -euo pipefail
+          mapfile -t scripts < <(git ls-files 'build.sh' 'build/bin/*' 'build/lib/*' 'build/steps/*' \
+              'archiso/airootfs/usr/local/bin/*')
+          shellcheck --version
+          shellcheck -S error -x "${scripts[@]}"
+
+      - name: Coerenza del profilo (Calamares, systemd, pacchetti, permessi)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pyyaml
+          python3 -m py_compile tools/make-branding.py tools/check-profile.py
+          python3 tools/check-profile.py
+
+      - name: Traduzioni (cataloghi, QML, C++, greeter, slide)
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/check-i18n.py
+          python3 tools/check-i18n.py
+
+      - name: Firma della release (chiave di prova)
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          gpg --batch --quiet --passphrase '' \
+              --quick-generate-key 'NicoOS CI <ci@nicoos.invalid>' ed25519 sign 1d
+          key=$(gpg --batch --with-colons --list-secret-keys \
+              | awk -F: '/^fpr:/ { print $10; exit }')
+          printf 'contenuto di prova\n' > artefatto.iso
+          tools/sign-release.sh --key "$key" artefatto.iso
+          gpg --batch --verify artefatto.iso.sig artefatto.iso
+
+  shell:
+    name: Compilazione nicoos-shell (Qt6, layer-shell)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Aggiorna il sistema e installa le dipendenze
+        run: |
+          set -euo pipefail
+          pacman -Sy --noconfirm --needed archlinux-keyring
+          pacman -Su --noconfirm --needed
+          pacman -S --noconfirm --needed base-devel git cmake ninja pkgconf \
+              qt6-base qt6-declarative qt6-svg layer-shell-qt
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configura (Release, come build.sh)
+        run: |
+          set -euo pipefail
+          cmake -S nicoos27-shell -B build -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_INSTALL_PREFIX=/usr \
+              -DCMAKE_CXX_FLAGS="-Werror=return-type"
+
+      - name: Compila
+        run: cmake --build build --parallel
+
+      - name: Verifica layer-shell e dipendenze condivise
+        run: |
+          set -euo pipefail
+          ldd build/nicoos-shell | grep -q 'libLayerShellQtInterface' \
+              || { echo "nicoos-shell non è collegata a LayerShellQt"; exit 1; }
+          if ldd build/nicoos-shell | grep -q 'not found'; then
+              ldd build/nicoos-shell | grep 'not found'
+              exit 1
+          fi
+          echo "nicoos-shell compilata con il vero supporto layer-shell"

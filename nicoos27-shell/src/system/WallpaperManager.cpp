@@ -1,4 +1,5 @@
 #include "nicoos/WallpaperManager.hpp"
+#include "nicoos/I18n.hpp"
 #include "nicoos/ConfigManager.hpp"
 #include "nicoos/Notify.hpp"
 #include "nicoos/ProcessUtil.hpp"
@@ -113,7 +114,8 @@ wait)";
 swww img "$1" --transition-type grow --transition-fps 60)";
         QProcess::startDetached("sh", {"-c", script, "sh", path});
     } else {
-        notifyUser("Sfondo non applicabile", "Installa swaybg (o swww): sudo pacman -S swaybg");
+        notifyUser(I18n::text("wallpapers.failed_title"),
+                   I18n::text("wallpapers.missing_tool_body"));
         return;
     }
 

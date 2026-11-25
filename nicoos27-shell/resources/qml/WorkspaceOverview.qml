@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
+import NicoOS.I18n 1.0
 
 Rectangle {
     id: root
@@ -52,13 +53,13 @@ Rectangle {
             ColumnLayout {
                 spacing: 2
                 Text {
-                    text: "Multitasking"
+                    text: I18n.t("overview.title")
                     color: "#e3272b"
                     font.pixelSize: 22
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: windowModel.rowCount() + " finestre attive · " + workspaceModel.rowCount() + " aree di lavoro"
+                    text: I18n.t("overview.windows", [windowModel.rowCount(), workspaceModel.rowCount()])
                     color: Qt.rgba(0.89, 0.15, 0.17, 0.45)
                     font.pixelSize: 12
                 }
@@ -97,7 +98,7 @@ Rectangle {
 
                         Text {
                             visible: searchInput.text.length === 0
-                            text: "Cerca finestre per titolo o app…"
+                            text: I18n.t("overview.search")
                             color: Qt.rgba(0.89, 0.15, 0.17, 0.35)
                             font.pixelSize: 13
                             anchors.verticalCenter: parent.verticalCenter
@@ -224,7 +225,7 @@ Rectangle {
                             Text {
                                 anchors.centerIn: parent
                                 visible: windowCount === 0
-                                text: "Vuoto"
+                                text: I18n.t("overview.empty")
                                 color: Qt.rgba(0.89, 0.15, 0.17, 0.25)
                                 font.pixelSize: 12
                             }

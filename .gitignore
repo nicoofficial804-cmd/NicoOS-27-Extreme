@@ -1,6 +1,9 @@
 # Artefatti di build (build.sh, mkarchiso, mkinitcpio, chroot)
 .build/
 out/
+# Cartelle di compilazione locali della shell (cmake -B build)
+nicoos27-shell/build/
+nicoos27-shell/build*/
 
 # Immagini, dischi e pacchetti prodotti localmente
 *.iso

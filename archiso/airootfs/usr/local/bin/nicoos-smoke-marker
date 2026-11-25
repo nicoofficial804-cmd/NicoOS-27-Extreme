@@ -1,0 +1,29 @@
+#!/bin/sh
+# /usr/local/bin/nicoos-smoke-marker — marcatore del test di avvio.
+#
+# Viene eseguito da nicoos-smoke-marker.service, che parte solo se il kernel è
+# stato avviato con `nicoos.smoke=1` (ConditionKernelCommandLine). Sulle
+# macchine normali quindi non fa nulla; tools/smoke-test-iso.sh lo usa per
+# sapere se SDDM ha davvero avviato Hyprland e la shell NicoOS.
+#
+# Scrive su /dev/console, cioè sul console seriale quando il kernel è avviato
+# con console=ttyS0.
+set -u
+
+say() {
+    printf '\nNICOOS_SMOKE: %s\n' "$*" >/dev/console 2>/dev/null || true
+}
+
+i=0
+while [ "$i" -lt 180 ]; do
+    if pgrep -x Hyprland >/dev/null 2>&1 && pgrep -x nicoos-shell >/dev/null 2>&1; then
+        say "OK Hyprland e nicoos-shell avviati"
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep 1
+done
+
+say "FAIL timeout: Hyprland o nicoos-shell non avviati"
+systemctl --no-pager --lines=0 status sddm.service >/dev/console 2>&1 || true
+exit 1

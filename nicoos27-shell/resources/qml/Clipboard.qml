@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import NicoOS.I18n 1.0
 
 Rectangle {
     id: root
@@ -29,7 +30,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Text {
-                text: "Cronologia appunti"
+                text: I18n.t("clipboard.title")
                 color: "#e3272b"
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
@@ -47,7 +48,7 @@ Rectangle {
                     anchors.centerIn: parent
                     spacing: 6
                     IconGlyph { source: "qrc:/nicoos/icons/trash.svg"; iconSize: 14 }
-                    Text { text: "Svuota"; color: "#e3272b"; font.pixelSize: 12 }
+                    Text { text: I18n.t("clipboard.wipe"); color: "#e3272b"; font.pixelSize: 12 }
                 }
                 HoverHandler { id: wipeHover }
                 TapHandler { id: wipeTap; onTapped: clipboard.wipe() }
@@ -81,7 +82,7 @@ Rectangle {
                     Text {
                         visible: search.text.length === 0
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Cerca negli appunti…"
+                        text: I18n.t("clipboard.search")
                         color: Qt.rgba(0.89, 0.15, 0.17, 0.4)
                         font.pixelSize: 14
                     }
@@ -153,7 +154,7 @@ Rectangle {
             Text {
                 visible: list.count === 0
                 anchors.centerIn: parent
-                text: "Nessun elemento copiato"
+                text: I18n.t("clipboard.empty")
                 color: Qt.rgba(0.89, 0.15, 0.17, 0.45)
                 font.pixelSize: 13
             }
@@ -166,7 +167,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
-            text: "Per usare la cronologia appunti installa\ncliphist e wl-clipboard"
+            text: I18n.t("clipboard.missing_tools")
             color: "#ffb86b"
             font.pixelSize: 13
         }

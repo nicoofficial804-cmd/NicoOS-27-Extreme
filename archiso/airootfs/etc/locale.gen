@@ -1,6 +1,13 @@
 # /etc/locale.gen — NicoOS 27 Extreme
 #
-# Solo l'italiano: NicoOS non distribuisce altre lingue. Le righe attive
-# vengono generate da `locale-gen` durante la costruzione dell'immagine
-# (vedi /root/customize_airootfs.sh).
+# Lingue supportate: italiano (predefinito), inglese, francese, spagnolo e
+# tedesco. Le righe attive vengono generate da `locale-gen` durante la
+# costruzione dell'immagine (vedi /root/customize_airootfs.sh); l'installer
+# (modulo locale di Calamares) legge questo stesso file per l'elenco delle
+# lingue disponibili e scrive nel sistema installato quella scelta
+# dall'utente.
 it_IT.UTF-8 UTF-8
+en_US.UTF-8 UTF-8
+fr_FR.UTF-8 UTF-8
+es_ES.UTF-8 UTF-8
+de_DE.UTF-8 UTF-8

@@ -2,6 +2,10 @@
 Type=Application
 Name=Hyprland (NicoOS 27 Extreme)
 Comment=NicoOS 27 Extreme — Hyprland con la shell NicoOS
+Comment[en]=NicoOS 27 Extreme — Hyprland with the NicoOS shell
+Comment[fr]=NicoOS 27 Extreme — Hyprland avec le shell NicoOS
+Comment[es]=NicoOS 27 Extreme — Hyprland con la shell de NicoOS
+Comment[de]=NicoOS 27 Extreme — Hyprland mit der NicoOS-Shell
 Exec=/usr/local/bin/nicoos-session
 TryExec=/usr/local/bin/nicoos-session
 DesktopNames=Hyprland

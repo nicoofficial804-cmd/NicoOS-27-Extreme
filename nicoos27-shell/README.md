@@ -7,6 +7,11 @@ delle notifiche: tutto comunica con Hyprland tramite il suo IPC e con il resto
 del sistema tramite D-Bus / sysfs / `/proc`, senza mai sostituire o incapsulare
 il compositore.
 
+L'interfaccia è tradotta in **italiano, inglese, francese, spagnolo e tedesco**
+(`resources/i18n/*.json`, compilati nel binario). La lingua segue `LANG`, quindi
+quella scelta nell'installer; `NICOOS_LANG=en nicoos-shell` la forza per una
+prova. L'italiano è la base e ogni altra lingua lo sovrascrive.
+
 ## Struttura del progetto
 
 ```
@@ -25,6 +30,7 @@ nicoos27-shell/
 ├── include/nicoos/         # Header pubblici corrispondenti
 ├── resources/
 │   ├── resources.qrc
+│   ├── i18n/               # cataloghi it/en/fr/es/de compilati nel binario
 │   └── qml/                # Panel.qml, Launcher.qml, ControlCenter.qml,
 │                             NotificationStack.qml, WorkspaceOverview.qml
 ├── config/

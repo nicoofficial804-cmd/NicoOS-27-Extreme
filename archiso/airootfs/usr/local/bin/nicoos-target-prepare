@@ -41,6 +41,26 @@ rmdir /etc/sddm.conf.d 2>/dev/null || true
 # Sudo senza password per l'utente live.
 rm -f /etc/sudoers.d/10-nicoos-live
 
+# ---------------------------------------------------------------------------
+# 1b. Il repository [nicoos] della build non appartiene alla destinazione
+# ---------------------------------------------------------------------------
+# mkarchiso copia in /etc/pacman.conf il file con cui ha costruito la ISO, che
+# contiene [nicoos] con `Server = file://<percorso della build>`. Sul sistema
+# installato quel percorso non esiste: `pacman -Sy`/`-Syu` fallirebbe con
+# "database file for 'nicoos' does not exist" e ogni aggiornamento sarebbe
+# bloccato. Il pacchetto nicoos-shell resta installato e tracciato nel database
+# locale (pacman -Q nicoos-shell); si aggiorna con il pacchetto della ISO più
+# recente (vedi README).
+if [ -f /etc/pacman.conf ] && grep -q '^\[nicoos\]' /etc/pacman.conf; then
+    awk '
+        /^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[nicoos\]/) }
+        !skip
+    ' /etc/pacman.conf > /etc/pacman.conf.nicoos-tmp \
+        && chmod 0644 /etc/pacman.conf.nicoos-tmp \
+        && mv /etc/pacman.conf.nicoos-tmp /etc/pacman.conf
+    log "rimosso il repository [nicoos] della build da /etc/pacman.conf"
+fi
+
 # SDDM è l'unico display manager supportato da NicoOS, e graphical.target
 # avvia il desktop della macchina tramite l'alias display-manager.service
 # (graphical.target: Wants=display-manager.service — sddm.service ha solo

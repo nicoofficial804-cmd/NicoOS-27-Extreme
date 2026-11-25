@@ -61,8 +61,8 @@ user=$(getent passwd "$uid" | cut -d: -f1)
 command -v openvt >/dev/null 2>&1 || { log "openvt mancante (pacchetto kbd)"; exit 0; }
 
 # Finché questa console è aperta nicoos-session non ne chiede un'altra: senza
-# questo, sulla ISO live (autologin con Relogin=true) un login fallito
-# riaprirebbe la console ogni volta che la sessione esce.
+# questo un login fallito riaprirebbe la console ogni volta che la sessione
+# esce.
 { : >"$REQ_DIR/console-active"; } 2>/dev/null || true
 
 # La VT della sessione è in VT_PROCESS finché il processo della sessione esiste:

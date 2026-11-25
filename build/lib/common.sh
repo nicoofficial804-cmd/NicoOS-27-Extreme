@@ -86,8 +86,10 @@ rootless_mount() {
 }
 
 # Chroot della sandbox (wrapper build/bin/arch-chroot).
+# Il wrapper è versionato in $PROJ/build/bin: $B è lo stato locale della build
+# e non contiene eseguibili.
 chroot_run() {
-    "$B/bin/arch-chroot" "$@"
+    "$PROJ/build/bin/arch-chroot" "$@"
 }
 
 ensure_build_dirs() {

@@ -1,12 +1,15 @@
 #include "nicoos/ConfigManager.hpp"
+#include "nicoos/I18n.hpp"
 #include "nicoos/ProcessUtil.hpp"
 #include "nicoos/ShellApplication.hpp"
 
 #include <QDir>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QQmlEngine>
 #include <QQuickStyle>
 #include <QDebug>
+#include <qqml.h>
 
 #if defined(NICOOS_HAVE_LAYER_SHELL)
 #include <LayerShellQt/Shell>
@@ -38,6 +41,21 @@ int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
     app.setApplicationName("nicoos-shell");
     app.setOrganizationName("NicoOS");
+
+    // Registrato come singleton QML e non come proprietà di contesto: ogni
+    // superficie della shell ha il proprio QQmlEngine (LayerSurfaceWindow), e
+    // una registrazione globale vale per tutte, comprese quelle create dopo.
+    // Ogni superficie della shell ha il proprio QQmlEngine, quindi il singleton
+    // deve essere registrato come tipo con callback (e non come istanza
+    // fissa): qmlRegisterSingletonInstance legherebbe l'istanza al primo engine
+    // e renderebbe I18n inaccessibile da tutte le altre finestre.
+    qmlRegisterSingletonType<nicoos::I18n>("NicoOS.I18n", 1, 0, "I18n",
+                                           [](QQmlEngine*, QJSEngine*) -> QObject* {
+                                               auto* instance = &nicoos::I18n::instance();
+                                               QQmlEngine::setObjectOwnership(instance, QQmlEngine::CppOwnership);
+                                               return instance;
+                                           });
+    qInfo() << "[main] lingua della shell:" << nicoos::I18n::instance().language();
     // Nascondere un popup (launcher, centro di controllo) non deve terminare
     // la sessione: il pannello e il demone delle notifiche restano attivi.
     app.setQuitOnLastWindowClosed(false);

@@ -1,10 +1,22 @@
 [Desktop Entry]
 Type=Application
 Name=Installa NicoOS 27 Extreme
+Name[en]=Install NicoOS 27 Extreme
+Name[fr]=Installer NicoOS 27 Extreme
+Name[es]=Instalar NicoOS 27 Extreme
+Name[de]=NicoOS 27 Extreme installieren
 Comment=Installa NicoOS 27 Extreme su questo computer (Calamares)
+Comment[en]=Install NicoOS 27 Extreme on this computer (Calamares)
+Comment[fr]=Installer NicoOS 27 Extreme sur cet ordinateur (Calamares)
+Comment[es]=Instalar NicoOS 27 Extreme en este equipo (Calamares)
+Comment[de]=NicoOS 27 Extreme auf diesem Computer installieren (Calamares)
 Exec=/usr/local/bin/nicoos-installer
 Icon=calamares
 Terminal=false
 Categories=System;
 Keywords=installa;installatore;calamares;nicoos;
+Keywords[en]=install;installer;calamares;nicoos;
+Keywords[fr]=installer;installation;calamares;nicoos;
+Keywords[es]=instalar;instalador;calamares;nicoos;
+Keywords[de]=installieren;installation;calamares;nicoos;
 StartupNotify=true

@@ -1,0 +1,14 @@
+[Unit]
+Description=NicoOS — marcatore del test di avvio (solo con nicoos.smoke=1)
+# Parte con il desktop, ma non fa nulla se il kernel non è stato avviato dal
+# test: sulle installazioni normali il servizio è inerte.
+ConditionKernelCommandLine=nicoos.smoke=1
+After=sddm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nicoos-smoke-marker
+TimeoutStartSec=300
+
+[Install]
+WantedBy=graphical.target

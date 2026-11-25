@@ -1,4 +1,5 @@
 #include "nicoos/QuickActions.hpp"
+#include "nicoos/I18n.hpp"
 #include "nicoos/Notify.hpp"
 #include "nicoos/ProcessUtil.hpp"
 #include "nicoos/ShellController.hpp"
@@ -85,7 +86,8 @@ void QuickActions::toggleNightLight() {
         program = "wlsunset";
         args = {"-t", "4000", "-T", "4001", "-S", "07:00", "-s", "19:00"};
     } else {
-        notify("Luce notturna non disponibile", "Installa hyprsunset o wlsunset");
+        notify(I18n::text("quick.night_unavailable_title"),
+               I18n::text("quick.night_unavailable_body"));
         return;
     }
     startManaged(m_night, program, args, [this] { emit nightLightChanged(); });
@@ -100,7 +102,8 @@ void QuickActions::toggleCaffeine() {
         return;
     }
     if (!hasCaffeine()) {
-        notify("Caffeina non disponibile", "systemd-inhibit non trovato");
+        notify(I18n::text("quick.caffeine_unavailable_title"),
+               I18n::text("quick.caffeine_unavailable_body"));
         return;
     }
     startManaged(m_caffeine, "systemd-inhibit",
@@ -135,7 +138,8 @@ void QuickActions::setProfile(const QString& profile) {
 
 void QuickActions::cycleProfile() {
     if (!hasProfiles()) {
-        notify("Profili energetici non disponibili", "Installa power-profiles-daemon");
+        notify(I18n::text("quick.profiles_unavailable_title"),
+               I18n::text("quick.profiles_unavailable_body"));
         return;
     }
     const QStringList order{"power-saver", "balanced", "performance"};
@@ -147,7 +151,8 @@ void QuickActions::cycleProfile() {
 
 void QuickActions::screenshot(bool region) {
     if (!hasScreenshot() || (region && !hasExecutable("slurp"))) {
-        notify("Screenshot non disponibile", "Installa grim e slurp");
+        notify(I18n::text("quick.screenshot_unavailable_title"),
+               I18n::text("quick.screenshot_unavailable_body"));
         return;
     }
     ShellController::instance().hideAll();  // tiene i popup fuori dall'immagine
@@ -160,13 +165,14 @@ void QuickActions::screenshot(bool region) {
 
     // $1 e' il file di output; passato come argomento cosi' non serve quoting.
     const QString tail = R"(command -v wl-copy >/dev/null 2>&1 && wl-copy < "$1";
-command -v notify-send >/dev/null 2>&1 && notify-send -a NicoOS -i "$1" "Screenshot salvato" "$1";
+command -v notify-send >/dev/null 2>&1 && notify-send -a NicoOS -i "$1" "$2" "$1";
 exit 0)";
     const QString script = region
         ? QString(R"(sleep 0.25; geom=$(slurp) || exit 0; grim -g "$geom" "$1" || exit 1; )") + tail
         : QString(R"(sleep 0.35; grim "$1" || exit 1; )") + tail;
 
-    QProcess::startDetached("sh", {"-c", script, "sh", file});
+    QProcess::startDetached(
+        "sh", {"-c", script, "sh", file, I18n::text("quick.screenshot_saved_title")});
 }
 
 // ---- Registrazione dello schermo ------------------------------------
@@ -178,7 +184,8 @@ void QuickActions::toggleRecording() {
         return;
     }
     if (!hasRecorder()) {
-        notify("Registrazione non disponibile", "Installa wf-recorder");
+        notify(I18n::text("quick.record_unavailable_title"),
+               I18n::text("quick.record_unavailable_body"));
         return;
     }
     ShellController::instance().hideAll();
@@ -192,7 +199,7 @@ void QuickActions::toggleRecording() {
         emit recordingChanged();
         const QFileInfo info(m_recordPath);
         if (info.exists() && info.size() > 0) {
-            notify("Registrazione salvata", m_recordPath);
+            notify(I18n::text("quick.record_saved_title"), m_recordPath);
             // Aprilo subito nel lettore video predefinito. xdg-open viene
             // usato direttamente (funziona con qualsiasi plugin di
             // piattaforma Qt); QDesktopServices e mpv sono i ripieghi.
@@ -203,7 +210,8 @@ void QuickActions::toggleRecording() {
             if (!opened) opened = QDesktopServices::openUrl(QUrl::fromLocalFile(m_recordPath));
             if (!opened && hasExecutable("mpv")) QProcess::startDetached("mpv", {m_recordPath});
         } else {
-            notify("Registrazione non riuscita", "Nessun video creato");
+            notify(I18n::text("quick.record_failed_title"),
+                   I18n::text("quick.record_failed_body"));
         }
     });
     emit recordingChanged();

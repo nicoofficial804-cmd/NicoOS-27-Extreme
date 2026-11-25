@@ -93,30 +93,139 @@ nicoos_log() {
     printf '%s\n' "$line" >&2 2>/dev/null || true
 }
 
-cat <<'NICOOS_EMERGENCY'
-Si è verificato un errore imprevisto durante l'avvio della GUI (Hyprland) e ora non puoi entrare nell'interfaccia.
+# --- Lingua dei messaggi -----------------------------------------------------
+# Come il resto di NicoOS la lingua segue LANG; una lingua non supportata
+# ricade sull'italiano.
+nicoos_lang() {
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+        en*) printf 'en\n' ;;
+        fr*) printf 'fr\n' ;;
+        es*) printf 'es\n' ;;
+        de*) printf 'de\n' ;;
+        *)   printf 'it\n' ;;
+    esac
+}
+NICOOS_LANG_CODE=$(nicoos_lang)
 
-Sei nella Shell di emergenza di NicoOS.
-Se hai rimosso Hyprland per scherzo, assicurati di essere connesso a Internet ed esegui "sudo pacman -Sy hyprland"
+case "$NICOOS_LANG_CODE" in
+    it) REASON_LABEL="Motivo registrato da nicoos-session:"; USEFUL_LABEL="Utili:" ;;
+    en) REASON_LABEL="Reason recorded by nicoos-session:"; USEFUL_LABEL="Useful:" ;;
+    fr) REASON_LABEL="Raison enregistrée par nicoos-session :"; USEFUL_LABEL="Utile :" ;;
+    es) REASON_LABEL="Motivo registrado por nicoos-session:"; USEFUL_LABEL="Útil:" ;;
+    de) REASON_LABEL="Von nicoos-session protokollierter Grund:"; USEFUL_LABEL="Hilfreich:" ;;
+esac
 
-Altrimenti, potrebbe essere la fine per te.
+case "$NICOOS_LANG_CODE" in
+it)
+    cat <<'NICOOS_EMERGENCY'
+Non è stato possibile avviare l'ambiente grafico (Hyprland), quindi ora sei
+nella Shell di emergenza di NicoOS: un terminale a riga di comando, senza
+interfaccia grafica. Il sistema è avviato e i tuoi file sono intatti.
 
-Non me ne frega niente, arrangiati.
+Cosa puoi fare da qui:
+  * reinstallare i componenti del desktop (serve una connessione a Internet):
+        sudo pacman -Syu hyprland sddm nicoos-shell
+  * controllare il motivo dell'errore:
+        systemctl status sddm
+        journalctl -b -u sddm
+  * riavviare o spegnere la macchina:
+        sudo systemctl reboot      |      sudo systemctl poweroff
+
+Se il problema si ripete, annota il messaggio riportato più sotto e i file di
+log elencati: contengono la causa esatta dell'errore.
 NICOOS_EMERGENCY
+    ;;
+en)
+    cat <<'NICOOS_EMERGENCY'
+The graphical environment (Hyprland) could not be started, so you are now in
+the NicoOS emergency shell: a command line, with no graphical interface. The
+system is running and your files are intact.
+
+What you can do from here:
+  * reinstall the desktop components (needs an Internet connection):
+        sudo pacman -Syu hyprland sddm nicoos-shell
+  * check why it failed:
+        systemctl status sddm
+        journalctl -b -u sddm
+  * reboot or power off the machine:
+        sudo systemctl reboot      |      sudo systemctl poweroff
+
+If the problem comes back, note the message below and the log files listed:
+they contain the exact cause of the failure.
+NICOOS_EMERGENCY
+    ;;
+fr)
+    cat <<'NICOOS_EMERGENCY'
+L'environnement graphique (Hyprland) n'a pas pu démarrer : vous êtes dans le
+shell d'urgence de NicoOS, une ligne de commande sans interface graphique.
+Le système fonctionne et vos fichiers sont intacts.
+
+Ce que vous pouvez faire :
+  * réinstaller les composants du bureau (nécessite Internet) :
+        sudo pacman -Syu hyprland sddm nicoos-shell
+  * comprendre la cause de l'erreur :
+        systemctl status sddm
+        journalctl -b -u sddm
+  * redémarrer ou éteindre la machine :
+        sudo systemctl reboot      |      sudo systemctl poweroff
+
+Si le problème revient, notez le message ci-dessous et les fichiers de log
+indiqués : ils contiennent la cause exacte de l'erreur.
+NICOOS_EMERGENCY
+    ;;
+es)
+    cat <<'NICOOS_EMERGENCY'
+No se ha podido iniciar el entorno gráfico (Hyprland), así que estás en la
+shell de emergencia de NicoOS: una línea de comandos sin interfaz gráfica.
+El sistema está en marcha y tus archivos están intactos.
+
+Qué puedes hacer desde aquí:
+  * reinstalar los componentes del escritorio (necesita Internet):
+        sudo pacman -Syu hyprland sddm nicoos-shell
+  * averiguar el motivo del fallo:
+        systemctl status sddm
+        journalctl -b -u sddm
+  * reiniciar o apagar el equipo:
+        sudo systemctl reboot      |      sudo systemctl poweroff
+
+Si el problema se repite, anota el mensaje de abajo y los archivos de log
+indicados: contienen la causa exacta del error.
+NICOOS_EMERGENCY
+    ;;
+de)
+    cat <<'NICOOS_EMERGENCY'
+Die grafische Umgebung (Hyprland) konnte nicht gestartet werden. Du bist jetzt
+in der NicoOS-Notfall-Shell: eine Kommandozeile ohne grafische Oberfläche.
+Das System läuft und deine Dateien sind unversehrt.
+
+Was du von hier aus tun kannst:
+  * die Desktop-Komponenten neu installieren (Internet nötig):
+        sudo pacman -Syu hyprland sddm nicoos-shell
+  * die Ursache des Fehlers prüfen:
+        systemctl status sddm
+        journalctl -b -u sddm
+  * den Rechner neu starten oder ausschalten:
+        sudo systemctl reboot      |      sudo systemctl poweroff
+
+Wenn das Problem wieder auftritt, notiere die Meldung unten und die genannten
+Logdateien: sie enthalten die genaue Ursache.
+NICOOS_EMERGENCY
+    ;;
+esac
 
 # Il motivo concreto registrato da nicoos-session: senza, l'utente non sa se
 # manca il pacchetto o se il compositore è andato in crash.
 REASON_FILE="${HOME:-/tmp}/.cache/nicoos/last-failure"
 if [ -r "$REASON_FILE" ]; then
     echo
-    echo "Motivo registrato da nicoos-session:"
+    echo "$REASON_LABEL"
     head -n 1 "$REASON_FILE" 2>/dev/null | sed 's/^/  /'
     echo
 fi
 
 echo
 echo "-------------------------------------------------------------------------"
-echo " Utili:   sudo pacman -S hyprland sddm nicoos-shell"
+echo " $USEFUL_LABEL   sudo pacman -S hyprland sddm nicoos-shell"
 echo "          systemctl status sddm     journalctl -b -u sddm"
 echo "          log: $SESSION_LOG"
 echo "               $EMERGENCY_LOG   $USER_LOG"

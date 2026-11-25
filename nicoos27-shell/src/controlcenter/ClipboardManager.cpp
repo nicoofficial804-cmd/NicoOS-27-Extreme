@@ -1,4 +1,5 @@
 #include "nicoos/ClipboardManager.hpp"
+#include "nicoos/I18n.hpp"
 #include "nicoos/ProcessUtil.hpp"
 
 #include <QProcess>
@@ -83,7 +84,8 @@ void ClipboardManager::refresh() {
             QString preview = line.mid(tab + 1).trimmed();
             if (preview.startsWith("[[ binary data")) {
                 e.image = true;
-                preview = "Immagine  " + preview.mid(15, preview.size() - 18).trimmed();
+                preview = I18n::text("clipboard.image") + "  "
+                    + preview.mid(15, preview.size() - 18).trimmed();
             }
             if (preview.size() > 160) preview = preview.left(160) + "…";
             e.text = preview;

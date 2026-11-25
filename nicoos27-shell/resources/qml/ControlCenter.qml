@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
+import NicoOS.I18n 1.0
 
 Rectangle {
     id: root
@@ -13,10 +14,10 @@ Rectangle {
     Keys.onEscapePressed: surface.hideSurface()
 
     function profileName(p) {
-        if (p === "performance") return "Prestazioni"
-        if (p === "power-saver") return "Risparmio"
-        if (p === "balanced") return "Bilanciato"
-        return "Profilo"
+        if (p === "performance") return I18n.t("controlcenter.profile_performance")
+        if (p === "power-saver") return I18n.t("controlcenter.profile_power_saver")
+        if (p === "balanced") return I18n.t("controlcenter.profile_balanced")
+        return I18n.t("controlcenter.profile_unknown")
     }
 
     // ---- Elementi riutilizzabili -------------------------------------
@@ -83,7 +84,7 @@ Rectangle {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "Centro di controllo"
+                    text: I18n.t("controlcenter.title")
                     color: "#e3272b"
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
@@ -110,7 +111,7 @@ Rectangle {
                         spacing: 2
                         Text {
                             Layout.fillWidth: true
-                            text: media.title.length > 0 ? media.title : "In riproduzione"
+                            text: media.title.length > 0 ? media.title : I18n.t("controlcenter.playing")
                             color: "#e3272b"
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
@@ -147,20 +148,20 @@ Rectangle {
 
                 Tile {
                     icon: "qrc:/nicoos/icons/bell-off.svg"
-                    label: "Non disturbare"
+                    label: I18n.t("controlcenter.dnd")
                     active: quick.doNotDisturb
                     onClicked: quick.toggleDoNotDisturb()
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/moon.svg"
-                    label: "Luce notturna"
+                    label: I18n.t("controlcenter.nightlight")
                     active: quick.nightLight
                     tileEnabled: quick.hasNightLight
                     onClicked: quick.toggleNightLight()
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/coffee.svg"
-                    label: "Caffeina"
+                    label: I18n.t("controlcenter.caffeine")
                     active: quick.caffeine
                     tileEnabled: quick.hasCaffeine
                     onClicked: quick.toggleCaffeine()
@@ -174,31 +175,31 @@ Rectangle {
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/record.svg"
-                    label: quick.recording ? "Ferma" : "Registra"
+                    label: I18n.t(quick.recording ? "controlcenter.stop" : "controlcenter.record")
                     active: quick.recording
                     tileEnabled: quick.hasRecorder
                     onClicked: quick.toggleRecording()
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/area.svg"
-                    label: "Area schermo"
+                    label: I18n.t("controlcenter.screenshot_area")
                     tileEnabled: quick.hasScreenshot
                     onClicked: quick.screenshot(true)
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/screen.svg"
-                    label: "Schermo intero"
+                    label: I18n.t("controlcenter.screenshot_full")
                     tileEnabled: quick.hasScreenshot
                     onClicked: quick.screenshot(false)
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/image.svg"
-                    label: "Sfondi"
+                    label: I18n.t("controlcenter.wallpapers")
                     onClicked: shell.toggle("wallpapers")
                 }
                 Tile {
                     icon: "qrc:/nicoos/icons/clipboard.svg"
-                    label: "Appunti"
+                    label: I18n.t("controlcenter.clipboard")
                     onClicked: shell.toggle("clipboard")
                 }
             }
@@ -241,7 +242,7 @@ Rectangle {
                             spacing: 1
                             Text {
                                 Layout.fillWidth: true
-                                text: networkClient.connected ? networkClient.ssid : "Non connesso"
+                                text: networkClient.connected ? networkClient.ssid : I18n.t("controlcenter.not_connected")
                                 color: "#e3272b"
                                 font.pixelSize: 13
                                 font.weight: Font.DemiBold
@@ -330,8 +331,9 @@ Rectangle {
                     anchors.top: netHead.bottom
                     anchors.topMargin: 8
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: !wifi.available ? "nmcli non disponibile"
-                                          : (wifi.busy ? "Ricerca reti…" : "Nessuna rete trovata")
+                    text: !wifi.available ? I18n.t("controlcenter.nmcli_missing")
+                                          : (wifi.busy ? I18n.t("controlcenter.scanning")
+                                                       : I18n.t("controlcenter.no_networks"))
                     color: Qt.rgba(0.89, 0.15, 0.17, 0.5)
                     font.pixelSize: 12
                 }
@@ -367,7 +369,7 @@ Rectangle {
                             Text {
                                 visible: pwInput.text.length === 0
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "Password per " + netCard.pendingSsid
+                                text: I18n.t("controlcenter.password") + " " + netCard.pendingSsid
                                 color: Qt.rgba(0.89, 0.15, 0.17, 0.4)
                                 font.pixelSize: 13
                             }
@@ -403,9 +405,9 @@ Rectangle {
                             size: 28
                             onClicked: audioClient.toggleMute()
                         }
-                        Text { text: "Volume"; color: "#e3272b"; font.pixelSize: 13; Layout.fillWidth: true }
+                        Text { text: I18n.t("controlcenter.volume"); color: "#e3272b"; font.pixelSize: 13; Layout.fillWidth: true }
                         Text {
-                            text: audioClient.muted ? "Muto" : audioClient.volume + "%"
+                            text: audioClient.muted ? I18n.t("controlcenter.muted") : audioClient.volume + "%"
                             color: accentColor
                             font.pixelSize: 12
                         }
@@ -444,7 +446,7 @@ Rectangle {
                     RowLayout {
                         spacing: 10
                         IconGlyph { source: "qrc:/nicoos/icons/brightness.svg"; iconSize: 18 }
-                        Text { text: "Luminosità"; color: "#e3272b"; font.pixelSize: 13; Layout.fillWidth: true }
+                        Text { text: I18n.t("controlcenter.brightness"); color: "#e3272b"; font.pixelSize: 13; Layout.fillWidth: true }
                         Text { text: brightnessClient.brightnessPercent + "%"; color: accentColor; font.pixelSize: 12 }
                     }
                     GlassSlider {
@@ -478,7 +480,7 @@ Rectangle {
                     anchors.rightMargin: 14
                     spacing: 12
                     IconGlyph { source: "qrc:/nicoos/icons/bluetooth.svg"; iconSize: 18; opacity: bluetoothClient.powered ? 1.0 : 0.45 }
-                    Text { text: "Bluetooth"; color: "#e3272b"; font.pixelSize: 13; Layout.fillWidth: true }
+                    Text { text: I18n.t("controlcenter.bluetooth"); color: "#e3272b"; font.pixelSize: 13; Layout.fillWidth: true }
                     Switch {
                         checked: bluetoothClient.powered
                         onToggled: bluetoothClient.setPowered(checked)
@@ -493,19 +495,19 @@ Rectangle {
                 Tile {
                     Layout.preferredHeight: 58
                     icon: "qrc:/nicoos/icons/lock.svg"
-                    label: "Blocca"
+                    label: I18n.t("controlcenter.lock")
                     onClicked: { surface.hideSurface(); powerActions.trigger("lock") }
                 }
                 Tile {
                     Layout.preferredHeight: 58
                     icon: "qrc:/nicoos/icons/sleep.svg"
-                    label: "Sospendi"
+                    label: I18n.t("controlcenter.suspend")
                     onClicked: { surface.hideSurface(); powerActions.trigger("suspend") }
                 }
                 Tile {
                     Layout.preferredHeight: 58
                     icon: "qrc:/nicoos/icons/power.svg"
-                    label: "Alimentazione"
+                    label: I18n.t("controlcenter.power")
                     onClicked: shell.toggle("power")
                 }
             }

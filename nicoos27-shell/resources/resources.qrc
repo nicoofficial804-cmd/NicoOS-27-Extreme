@@ -12,6 +12,13 @@
         <file alias="Wallpapers.qml">qml/Wallpapers.qml</file>
         <file alias="WorkspaceOverview.qml">qml/WorkspaceOverview.qml</file>
     </qresource>
+    <qresource prefix="/nicoos/i18n">
+        <file alias="it.json">i18n/it.json</file>
+        <file alias="en.json">i18n/en.json</file>
+        <file alias="fr.json">i18n/fr.json</file>
+        <file alias="es.json">i18n/es.json</file>
+        <file alias="de.json">i18n/de.json</file>
+    </qresource>
     <qresource prefix="/nicoos/icons">
         <file alias="nicoos-shell.svg">icons/nicoos-shell.svg</file>
         <file alias="area.svg">icons/system/area.svg</file>

@@ -16,6 +16,56 @@ Rectangle {
     property bool loggingIn: false
     property string userName: "nicoos"
 
+    // Traduzioni del greeter: la lingua segue la locale di sistema (LANG), come
+    // la shell. L'italiano è il ripiego. Il greeter parte prima della sessione,
+    // quindi resta su Qt.locale() e non usa NICOOS_LANG.
+    readonly property var translations: ({
+        it: {
+            welcome: "Benvenuto.", login: "Accedi",
+            username: "NOME UTENTE", password: "PASSWORD",
+            loggingIn: "ACCESSO IN CORSO…", signIn: "ACCEDI",
+            missingUser: "Inserisci un nome utente",
+            loginFailed: "Autenticazione non riuscita — password errata?"
+        },
+        en: {
+            welcome: "Welcome.", login: "Sign in",
+            username: "USERNAME", password: "PASSWORD",
+            loggingIn: "SIGNING IN…", signIn: "SIGN IN",
+            missingUser: "Enter a user name",
+            loginFailed: "Authentication failed — wrong password?"
+        },
+        fr: {
+            welcome: "Bienvenue.", login: "Connexion",
+            username: "NOM D'UTILISATEUR", password: "MOT DE PASSE",
+            loggingIn: "CONNEXION…", signIn: "SE CONNECTER",
+            missingUser: "Saisissez un nom d'utilisateur",
+            loginFailed: "Échec de l'authentification — mot de passe incorrect ?"
+        },
+        es: {
+            welcome: "Bienvenido.", login: "Iniciar sesión",
+            username: "NOMBRE DE USUARIO", password: "CONTRASEÑA",
+            loggingIn: "INICIANDO SESIÓN…", signIn: "INICIAR SESIÓN",
+            missingUser: "Escribe un nombre de usuario",
+            loginFailed: "Error de autenticación: ¿contraseña incorrecta?"
+        },
+        de: {
+            welcome: "Willkommen.", login: "Anmelden",
+            username: "BENUTZERNAME", password: "PASSWORT",
+            loggingIn: "ANMELDUNG…", signIn: "ANMELDEN",
+            missingUser: "Benutzernamen eingeben",
+            loginFailed: "Anmeldung fehlgeschlagen — falsches Passwort?"
+        }
+    })
+
+    readonly property string uiLanguage: {
+        var code = (Qt.locale().name || "it").substring(0, 2).toLowerCase()
+        return translations[code] ? code : "it"
+    }
+
+    function t(key) {
+        return translations[uiLanguage][key]
+    }
+
     // Sfondo
     Image {
         anchors.fill: parent
@@ -38,7 +88,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
 
         Text {
-            text: "Benvenuto."
+            text: root.t("welcome")
             color: root.textColor
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 42
@@ -66,7 +116,7 @@ Rectangle {
             spacing: 14
 
             Text {
-                text: "Accedi"
+                text: root.t("login")
                 color: root.textColor
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 24
@@ -76,7 +126,7 @@ Rectangle {
             Item { width: 1; height: 8 }
 
             Text {
-                text: "NOME UTENTE"
+                text: root.t("username")
                 color: root.textDim
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 10
@@ -109,7 +159,7 @@ Rectangle {
             }
 
             Text {
-                text: "PASSWORD"
+                text: root.t("password")
                 color: root.textDim
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 10
@@ -173,7 +223,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: root.loggingIn
-                        ? "ACCESSO IN CORSO…" : "ACCEDI"
+                        ? root.t("loggingIn") : root.t("signIn")
                     color: "#000000"
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 13
@@ -224,7 +274,7 @@ Rectangle {
             return
 
         if (userField.text.length === 0) {
-            root.errorText = "Inserisci un nome utente"
+            root.errorText = root.t("missingUser")
             return
         }
 
@@ -248,8 +298,7 @@ Rectangle {
 
         function onLoginFailed() {
             root.loggingIn = false
-            root.errorText =
-                "Autenticazione non riuscita — password errata?"
+            root.errorText = root.t("loginFailed")
             passwordField.text = ""
             passwordField.forceActiveFocus()
         }

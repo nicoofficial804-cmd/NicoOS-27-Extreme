@@ -1,5 +1,7 @@
 #include "nicoos/NetworkManagerClient.hpp"
 
+#include "nicoos/I18n.hpp"
+
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -157,10 +159,10 @@ void NetworkManagerClient::refreshState() {
 
 QString NetworkManagerClient::kindLabel() const {
     switch (m_kind) {
-        case NetworkKind::WiFi:     return "Wi-Fi";
-        case NetworkKind::Ethernet: return "Ethernet";
-        case NetworkKind::None:     return "Non connesso";
-        default:                    return "Sconosciuto";
+        case NetworkKind::WiFi:     return I18n::text("network.kind_wifi");
+        case NetworkKind::Ethernet: return I18n::text("network.kind_ethernet");
+        case NetworkKind::None:     return I18n::text("network.kind_none");
+        default:                    return I18n::text("network.kind_unknown");
     }
 }
 
