@@ -39,7 +39,7 @@
   <div class="wrap page-head">
     <span class="eyebrow">ISO1-stable</span>
     <h1>Download</h1>
-    <p class="sub">The image is hosted on GitHub Releases. The ISO is 2.6 GiB, above GitHub's 2 GiB per-file limit, so it is split into four parts. Download all parts plus the joiner, then reassemble.</p>
+    <p class="sub">The image is hosted on GitHub Releases. The ISO is 2.6 GiB, above GitHub's 2 GiB per-file limit, so it is split into four parts. Use the one-command downloader, or download the parts and reassemble them.</p>
     <div class="actions">
       <a class="btn primary" href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Open the release <span aria-hidden="true">↗</span></a>
       <a class="btn ghost" href="#verify">Verify the checksum</a>
@@ -57,7 +57,8 @@
           <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-02</code></td><td>700 MiB</td><td>ISO segment 2 of 4</td></tr>
           <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-03</code></td><td>700 MiB</td><td>ISO segment 3 of 4</td></tr>
           <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-04</code></td><td>567 MiB</td><td>ISO segment 4 of 4</td></tr>
-          <tr><td><code>JOIN-AND-VERIFY.sh</code></td><td>~1 KiB</td><td>Joins the parts and checks SHA-256</td></tr>
+          <tr><td><code>DOWNLOAD-FULL-ISO.sh</code></td><td>~2 KiB</td><td>Downloads, joins and verifies the full ISO</td></tr>
+          <tr><td><code>JOIN-AND-VERIFY.sh</code></td><td>~1 KiB</td><td>Joins manually downloaded parts and checks SHA-256</td></tr>
           <tr><td><code>NicoOS-27-Extreme-x86_64.iso.sha256</code></td><td>95 B</td><td>Expected SHA-256 of the ISO</td></tr>
           <tr><td><code>NicoOS-27-Extreme-x86_64.iso.manifest</code></td><td>389 B</td><td>Build metadata</td></tr>
         </tbody>
@@ -68,9 +69,20 @@
     </div>
   </section>
 
+  <section class="block" id="full">
+    <div class="wrap">
+      <h2>Full ISO in one command</h2>
+      <p class="sub">Linux and macOS. The script downloads all four public parts, joins them, verifies the SHA-256 and leaves a single <code>.iso</code>.</p>
+<pre tabindex="0"><code>curl -fLO https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/download/ISO1-stable/DOWNLOAD-FULL-ISO.sh
+chmod +x DOWNLOAD-FULL-ISO.sh
+./DOWNLOAD-FULL-ISO.sh</code></pre>
+      <p class="sub mt-14">GitHub does not allow a single release asset larger than 2 GiB, so the full image is assembled locally from the published parts.</p>
+    </div>
+  </section>
+
   <section class="block" id="join">
     <div class="wrap">
-      <h2>Join the parts</h2>
+      <h2>Join the parts manually</h2>
       <p class="sub">Put all downloaded files in the same folder.</p>
 
       <h3>Linux</h3>
@@ -108,7 +120,7 @@ Get-FileHash .\NicoOS-27-Extreme-x86_64.iso -Algorithm SHA256</code></pre>
     <div class="wrap">
       <h2>Verify the checksum</h2>
       <p class="sub">The joined ISO must match this SHA-256 exactly.</p>
-<pre tabindex="0" class="hash"><code>0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee</code></pre>
+<pre tabindex="0" class="hash"><code>586da394eb720684fbf8b06020dd9b04a1d5a0a2ef540eb0d7f5be1c05c5196c</code></pre>
       <table>
         <caption class="sr-only">Checksum commands by platform</caption>
         <thead><tr><th scope="col">Platform</th><th scope="col">Command</th></tr></thead>
