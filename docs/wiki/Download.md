@@ -3,13 +3,15 @@
 The image is hosted on GitHub Releases:
 https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable
 
-The ISO is 2.6 GiB, above GitHub's 2 GiB per-asset limit, so it is published as two
-parts. Download **both** parts plus the joiner and checksum.
+The ISO is 2.6 GiB, above GitHub's 2 GiB per-asset limit, so it is published as four
+parts. Download **all four** parts plus the joiner and checksum.
 
 | Asset | Size |
 |---|---|
-| `NicoOS-27-Extreme-x86_64.iso.part-01` | 1.86 GiB |
-| `NicoOS-27-Extreme-x86_64.iso.part-02` | 767 MiB |
+| `NicoOS-27-Extreme-x86_64.iso.part-01` | 700 MiB |
+| `NicoOS-27-Extreme-x86_64.iso.part-02` | 700 MiB |
+| `NicoOS-27-Extreme-x86_64.iso.part-03` | 700 MiB |
+| `NicoOS-27-Extreme-x86_64.iso.part-04` | 567 MiB |
 | `JOIN-AND-VERIFY.sh` | 526 B |
 | `NicoOS-27-Extreme-x86_64.iso.sha256` | 95 B |
 | `NicoOS-27-Extreme-x86_64.iso.manifest` | 389 B |
@@ -33,7 +35,7 @@ sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256
 Windows:
 
 ```bat
-copy /b NicoOS-27-Extreme-x86_64.iso.part-01 + NicoOS-27-Extreme-x86_64.iso.part-02 NicoOS-27-Extreme-x86_64.iso
+copy /b NicoOS-27-Extreme-x86_64.iso.part-01 + NicoOS-27-Extreme-x86_64.iso.part-02 + NicoOS-27-Extreme-x86_64.iso.part-03 + NicoOS-27-Extreme-x86_64.iso.part-04 NicoOS-27-Extreme-x86_64.iso
 certutil -hashfile NicoOS-27-Extreme-x86_64.iso SHA256
 ```
 

@@ -23,8 +23,8 @@ L'immagine stabile è pubblicata su GitHub Releases:
 - **Domande**: [GitHub Discussions](https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions)
 
 L'ISO è di 2,6 GiB e supera il limite di 2 GiB per file di GitHub, quindi viene
-pubblicata in due parti (`NicoOS-27-Extreme-x86_64.iso.part-01` e `.part-02`).
-Scarica entrambe le parti, `JOIN-AND-VERIFY.sh` e il file `.sha256`, poi esegui:
+pubblicata in quattro parti (`NicoOS-27-Extreme-x86_64.iso.part-01` … `.part-04`).
+Scarica tutte le parti, `JOIN-AND-VERIFY.sh` e il file `.sha256`, poi esegui:
 
 ```sh
 chmod +x JOIN-AND-VERIFY.sh

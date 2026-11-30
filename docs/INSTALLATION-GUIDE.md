@@ -13,7 +13,7 @@ a bit-for-bit copy of the live environment on disk.
 - **SHA-256**: `0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`
 - **Verify**: `sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256`
 - **Download**: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable
-  (the ISO ships as two parts; run `JOIN-AND-VERIFY.sh` after downloading)
+  (the ISO ships as four parts; run `JOIN-AND-VERIFY.sh` after downloading)
 
 ### Boot media
 

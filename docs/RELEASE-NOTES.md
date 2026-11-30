@@ -84,8 +84,9 @@ Clean-boot QEMU runtime matrix (KVM, 2 vCPU, 3072 MB, timeout 690 s):
 ## Publication
 
 - **Release**: `ISO1-stable` — https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable
-- The 2.6 GiB ISO exceeds GitHub's 2 GiB per-asset limit, so it is published as two parts
-  (`NicoOS-27-Extreme-x86_64.iso.part-01`, `.part-02`) plus `JOIN-AND-VERIFY.sh`.
+- The 2.6 GiB ISO exceeds GitHub's 2 GiB per-asset limit and the 10-minute upload timeout,
+  so it is published as four parts (`NicoOS-27-Extreme-x86_64.iso.part-01` … `.part-04`)
+  plus `JOIN-AND-VERIFY.sh`.
 - Wiki: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/wiki
 - Questions: GitHub Discussions / Issues on the same repository.
 
