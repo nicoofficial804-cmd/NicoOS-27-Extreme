@@ -11,7 +11,7 @@
 | CopyQ history is empty | XWayland focus | CopyQ uses the X11 clipboard; native Wayland clipboard is `SUPER+V` in the shell |
 | Cockpit unreachable from another machine | Loopback-only bind | Open `https://127.0.0.1:9090/` locally; it is not exposed to the network |
 | Joining the ISO fails | Missing part or wrong order | Use all `part-*` files and `JOIN-AND-VERIFY.sh` from the same release |
-| Checksum mismatch | Corrupted or incomplete download | Re-download both parts and verify again |
+| Checksum mismatch | Corrupted or incomplete download | Re-download all four parts and verify again |
 
 ## Collecting logs
 

@@ -16,8 +16,8 @@ User `nicoos`, password `nicoos`. They work on the serial console and for `sudo`
 
 ### Why are there two download files?
 
-The ISO is 2.6 GiB and GitHub limits each release asset to 2 GiB. Download both parts,
-then run `JOIN-AND-VERIFY.sh` and check the SHA-256.
+The ISO is 2.6 GiB and GitHub limits each release asset to 2 GiB. Download all four
+parts, then run `JOIN-AND-VERIFY.sh` and check the SHA-256.
 
 ### Which package manager should I use?
 
