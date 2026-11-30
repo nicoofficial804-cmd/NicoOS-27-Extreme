@@ -28,3 +28,7 @@ __pycache__/
 
 # Other
 .gitignore.save
+
+# Sito ufficiale: artefatto locale, escluso dal repository
+# (vedi official-site/README.md; pubblicare separatamente se richiesto)
+official-site/

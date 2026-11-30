@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""NicoOS API — API D-Bus di sessione sopra gli standard freedesktop.
+
+Servizio:  dev.nicoos.Api
+Oggetto:   /dev/nicoos/Api
+Interfaccia: dev.nicoos.Api
+
+Non esegue operazioni privilegiate e vive solo nel bus di sessione
+dell'utente: registrazione applicazioni (XDG desktop entry), avvio
+applicazioni, apertura dei pannelli di NicoSettings, notifiche D-Bus e
+lettura dell'aspetto configurato in ~/.config/nicoos/nicoos.conf.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+gi.require_version("GLib", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+BUS_NAME = "dev.nicoos.Api"
+OBJECT_PATH = "/dev/nicoos/Api"
+INTERFACE = "dev.nicoos.Api"
+VERSION = "27.0"
+
+SETTINGS_PANELS = {
+    "applications", "background", "bluetooth", "color", "datetime", "display",
+    "keyboard", "mouse", "network", "notifications", "power", "printers",
+    "privacy", "region", "search", "sharing", "sound", "system",
+    "universal-access", "users", "wacom", "wellbeing", "wifi", "wwan",
+}
+
+INTROSPECTION_XML = """
+<node>
+  <interface name="dev.nicoos.Api">
+    <method name="GetVersion">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="ListApplications">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="LaunchApplication">
+      <arg type="s" direction="in"/>
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="RegisterApplication">
+      <arg type="s" direction="in"/>
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="OpenSettings">
+      <arg type="s" direction="in"/>
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="Notify">
+      <arg type="s" direction="in"/>
+      <arg type="s" direction="in"/>
+      <arg type="u" direction="out"/>
+    </method>
+    <method name="GetAppearance">
+      <arg type="s" direction="out"/>
+    </method>
+  </interface>
+</node>
+"""
+
+
+def appearance() -> dict[str, str]:
+    result = {
+        "accent_color": "#e3272b",
+        "icon_theme": "Papirus-Dark",
+        "font_family": "DejaVu Sans",
+        "gtk_theme": "Adwaita-dark",
+    }
+    path = os.path.join(
+        os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")),
+        "nicoos",
+        "nicoos.conf",
+    )
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                # Un commento inline inizia con " #"; il cancelletto di un
+                # colore (accent_color=#e3272b) non deve essere rimosso.
+                if line.startswith("#"):
+                    continue
+                line = line.split(" #", 1)[0].strip()
+                if "=" not in line:
+                    continue
+                key, value = (part.strip() for part in line.split("=", 1))
+                if key == "accent_color":
+                    result["accent_color"] = value
+                elif key == "icon_theme":
+                    result["icon_theme"] = value
+                elif key == "font_family":
+                    result["font_family"] = value
+    except OSError:
+        pass
+    return result
+
+
+def application_record(info: Gio.AppInfo) -> dict[str, str]:
+    icon = info.get_icon()
+    return {
+        "id": info.get_id() or "",
+        "name": info.get_display_name() or "",
+        "comment": info.get_description() or "",
+        "icon": icon.to_string() if icon is not None else "",
+    }
+
+
+def find_application(identifier: str) -> Gio.AppInfo | None:
+    for info in Gio.AppInfo.get_all():
+        if not info.should_show():
+            continue
+        if identifier in (info.get_id(), info.get_display_name()):
+            return info
+    return None
+
+
+class NicoApi:
+    def __init__(self) -> None:
+        self.node = Gio.DBusNodeInfo.new_for_xml(INTROSPECTION_XML)
+        self.registration = 0
+
+    def on_method_call(self, connection, sender, path, iface, method, params, invocation):
+        try:
+            if method == "GetVersion":
+                invocation.return_value(GLib.Variant("(s)", (VERSION,)))
+            elif method == "ListApplications":
+                apps = [
+                    application_record(info)
+                    for info in Gio.AppInfo.get_all()
+                    if info.should_show()
+                ]
+                invocation.return_value(
+                    GLib.Variant("(s)", (json.dumps(apps, ensure_ascii=False),))
+                )
+            elif method == "LaunchApplication":
+                (identifier,) = params.unpack()
+                info = find_application(identifier)
+                if info is None:
+                    invocation.return_value(GLib.Variant("(b)", (False,)))
+                else:
+                    info.launch([], None)
+                    invocation.return_value(GLib.Variant("(b)", (True,)))
+            elif method == "RegisterApplication":
+                (filename,) = params.unpack()
+                info = Gio.DesktopAppInfo.new_from_filename(filename)
+                invocation.return_value(GLib.Variant("(b)", (info is not None,)))
+            elif method == "OpenSettings":
+                (panel,) = params.unpack()
+                if panel not in SETTINGS_PANELS:
+                    invocation.return_value(GLib.Variant("(b)", (False,)))
+                else:
+                    Gio.Subprocess.new(
+                        ["gnome-control-center", panel], Gio.SubprocessFlags.NONE
+                    )
+                    invocation.return_value(GLib.Variant("(b)", (True,)))
+            elif method == "Notify":
+                summary, body = params.unpack()
+                reply = connection.call_sync(
+                    "org.freedesktop.Notifications",
+                    "/org/freedesktop/Notifications",
+                    "org.freedesktop.Notifications",
+                    "Notify",
+                    GLib.Variant(
+                        "(susssasa{sv}i)",
+                        ("NicoOS", 0, "nicoos-logo", summary, body, [], {}, 5000),
+                    ),
+                    GLib.VariantType.new("(u)"),
+                    Gio.DBusCallFlags.NONE,
+                    5000,
+                    None,
+                )
+                (notification_id,) = reply.unpack()
+                invocation.return_value(GLib.Variant("(u)", (notification_id,)))
+            elif method == "GetAppearance":
+                invocation.return_value(
+                    GLib.Variant("(s)", (json.dumps(appearance()),))
+                )
+            else:
+                invocation.return_dbus_error(
+                    "org.freedesktop.DBus.Error.UnknownMethod", method
+                )
+        except GLib.Error as error:
+            invocation.return_dbus_error("dev.nicoos.Api.Error", str(error))
+        except Exception as error:  # noqa: BLE001 - il bus non deve morire
+            invocation.return_dbus_error("dev.nicoos.Api.Error", str(error))
+
+    def on_bus_acquired(self, connection, name):
+        self.registration = connection.register_object(
+            OBJECT_PATH,
+            self.node.interfaces[0],
+            self.on_method_call,
+            None,
+            None,
+        )
+
+    def on_name_lost(self, connection, name):
+        print(f"NicoOS API: impossibile ottenere {BUS_NAME}", file=sys.stderr)
+        sys.exit(1)
+
+
+def main() -> int:
+    api = NicoApi()
+    Gio.bus_own_name(
+        Gio.BusType.SESSION,
+        BUS_NAME,
+        Gio.BusNameOwnerFlags.NONE,
+        api.on_bus_acquired,
+        None,
+        api.on_name_lost,
+    )
+    GLib.MainLoop().run()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

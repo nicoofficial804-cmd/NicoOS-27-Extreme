@@ -1,0 +1,6 @@
+#!/bin/sh
+# NicoLogs — log di sistema, boot, servizi e journal (KSystemLog).
+set -eu
+
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
+exec ksystemlog "$@"

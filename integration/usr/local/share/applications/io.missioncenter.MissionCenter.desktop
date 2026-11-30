@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoHardware
+GenericName=System Monitor
+GenericName[it]=Monitor di sistema
+Comment=Live monitoring of CPU, GPU, RAM, storage, network, battery and temperatures
+Comment[it]=Monitoraggio live di CPU, GPU, RAM, archiviazione, rete, batteria e temperature
+Exec=nicoos-hardware
+TryExec=nicoos-hardware
+Icon=nicoos-hardware
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.missioncenter.MissionCenter
+Categories=System;Monitor;
+Keywords=monitor;cpu;gpu;ram;temperature;battery;processes;mission center;
+Keywords[it]=monitor;cpu;gpu;ram;temperatura;batteria;processi;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoHardware
+X-NicoOS-Upstream=Mission Center

@@ -1,0 +1,16 @@
+#!/bin/sh
+# NicoSettings — punto di ingresso unico alle impostazioni di NicoOS.
+#
+# L'applicazione è GNOME Control Center, usata così com'è: NicoOS aggiunge
+# solo l'ambiente Wayland/GTK e il nome/icona della voce di menu.
+set -eu
+
+export GDK_BACKEND="${GDK_BACKEND:-wayland,x11}"
+export GTK_THEME="${GTK_THEME:-Adwaita-dark}"
+
+# GNOME Control Center rifiuta di avviarsi fuori da GNOME/Unity
+# ("Running gnome-control-center is only supported under GNOME and Unity").
+# La sessione NicoOS è Hyprland: l'identità desktop viene quindi presentata
+# solo al processo figlio, senza alterare l'ambiente della sessione.
+exec env XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_DESKTOP=GNOME \
+    gnome-control-center "$@"

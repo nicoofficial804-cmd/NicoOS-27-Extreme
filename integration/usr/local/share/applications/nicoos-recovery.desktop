@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoRecovery
+GenericName=Recovery Environment
+GenericName[it]=Ambiente di recupero
+Comment=SystemRescue image, filesystem diagnostics, repair tools and boot troubleshooting
+Comment[it]=Immagine SystemRescue, diagnostica file system, strumenti di riparazione e risoluzione problemi di avvio
+Exec=nicoos-recovery --gui
+TryExec=nicoos-recovery
+Icon=nicoos-recovery
+Terminal=false
+StartupNotify=true
+Categories=System;Utility;
+X-NicoOS-Category=Recovery;
+Keywords=recovery;rescue;repair;fsck;boot;systemrescue;
+Keywords[it]=recupero;ripristino;riparazione;fsck;avvio;systemrescue;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoRecovery
+X-NicoOS-Upstream=SystemRescue

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoSettings
+GenericName=System Settings
+GenericName[it]=Impostazioni di sistema
+Comment=Display, audio, keyboard, network, Bluetooth, power, privacy, accessibility and users
+Comment[it]=Schermo, audio, tastiera, rete, Bluetooth, alimentazione, privacy, accessibilità e utenti
+Exec=nicoos-settings
+TryExec=nicoos-settings
+Icon=nicoos-settings
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.gnome.Settings
+Categories=Settings;System;
+Keywords=settings;preferences;display;audio;network;bluetooth;power;privacy;accessibility;users;
+Keywords[it]=impostazioni;preferenze;schermo;audio;rete;bluetooth;alimentazione;privacy;accessibilita;utenti;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoSettings
+X-NicoOS-Upstream=GNOME Control Center

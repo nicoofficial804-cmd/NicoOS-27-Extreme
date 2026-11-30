@@ -8,7 +8,7 @@
 -- accanto a questo file (~/.config/hypr/nicoos-shell.lua) e possiede le
 -- scorciatoie della shell.
 
-local terminal = "foot"
+local terminal = "wezterm"
 local accent   = "rgba(e3272bee)"
 local accent2  = "rgba(b41e22ee)"
 
@@ -31,6 +31,9 @@ hl.monitor({
 hl.on("hyprland.start", function()
     -- gestione dell'inattività (blocco dopo 10 min, dpms dopo 15)
     hl.exec_cmd("hypridle")
+    -- agente polkit della sessione: serve a firewalld/firewall-config,
+    -- Timeshift, Btrfs Assistant e alle altre azioni amministrative grafiche.
+    hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
     -- sfondo NicoOS (il selettore di sfondi della shell lo sostituisce a runtime)
     hl.exec_cmd("swaybg -m fill -i /usr/share/backgrounds/nicoos/nicoos-wallpaper.png")
     -- mantiene la sessione utente systemd allineata all'ambiente Wayland
@@ -39,6 +42,18 @@ hl.on("hyprland.start", function()
     -- avvia nicoos-shell; questo assicura che sia in esecuzione anche se
     -- quell'hook non è scattato
     hl.exec_cmd("nicoos-ensure-shell")
+    -- Wizard di primo accesso: esce subito se ~/.config/nicoos/welcome-done
+    -- esiste (e sulla ISO live non parte affatto).
+    hl.exec_cmd("nicoos-welcome --autostart")
+    -- Layout di tastiera scelto in NicoWelcome, se presente.
+    local layout_file = io.open((os.getenv("HOME") or "") .. "/.config/nicoos/keyboard-layout", "r")
+    if layout_file then
+        local layout = layout_file:read("*l")
+        layout_file:close()
+        if layout and layout:match("^[a-z][a-z0-9_-]*$") then
+            hl.exec_cmd("hyprctl keyword input:kb_layout " .. layout)
+        end
+    end
 end)
 
 ----------------------------
@@ -55,6 +70,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- NicoOS è una distribuzione Wayland-first: forza le app Qt su Wayland.
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+-- Terminale predefinito delle applicazioni che rispettano $TERMINAL.
+hl.env("TERMINAL", "wezterm")
 hl.env("GDK_BACKEND", "wayland,x11")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
@@ -168,6 +185,10 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 local mod = "SUPER"
 
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
+-- Scorciatoie delle applicazioni integrate (le voci restano nel launcher).
+hl.bind(mod .. " + E",      hl.dsp.exec_cmd("nicoos-file"))
+hl.bind(mod .. " + I",      hl.dsp.exec_cmd("nicoos-settings"))
+hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("nicoos-packages"))
 hl.bind(mod .. " + Q",      hl.dsp.window.close())
 hl.bind(mod .. " + F",      hl.dsp.exec_cmd("hyprctl dispatch fullscreen 0"))
 hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd("hyprctl dispatch fullscreen 1"))
@@ -229,10 +250,51 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "nicoos-pavucontrol",
+    name = "nicoos-pavucontrol",
     match = { class = "org.pulseaudio.pavucontrol" },
     float = true,
-    size  = "800 560",
+    size = "800 560",
+    center = true,
+})
+
+-- Applicazioni integrate che funzionano meglio come finestre centrate.
+hl.window_rule({
+    name = "nicoos-settings",
+    match = { class = "org.gnome.Settings" },
+    float = true,
+    size = "980 720",
+    center = true,
+})
+
+hl.window_rule({
+    name = "nicoos-octopi",
+    match = { class = "octopi" },
+    float = true,
+    size = "1000 700",
+    center = true,
+})
+
+hl.window_rule({
+    name = "nicoos-timeshift",
+    match = { class = "timeshift-gtk" },
+    float = true,
+    size = "900 650",
+    center = true,
+})
+
+hl.window_rule({
+    name = "nicoos-copyq",
+    match = { class = "copyq" },
+    float = true,
+    size = "720 520",
+    center = true,
+})
+
+hl.window_rule({
+    name = "nicoos-localsend",
+    match = { class = "localsend" },
+    float = true,
+    size = "900 650",
     center = true,
 })
 

@@ -73,7 +73,12 @@ log "pacman.conf senza repository di build; nicoos-shell è tracciato da pacman"
 # ---------------------------------------------------------------------------
 missing=0
 for f in /usr/bin/Hyprland /usr/bin/sddm /usr/bin/nicoos-shell \
-         /usr/bin/foot \
+         /usr/bin/foot /usr/bin/wezterm /usr/bin/octopi \
+         /usr/local/bin/nicoos-settings /usr/local/bin/nicoos-packages \
+         /usr/local/bin/nicoos-recovery /usr/local/bin/nicoos-security \
+         /usr/local/share/applications/nicoos-security.desktop \
+         /usr/lib/nicoos/nicoos-api \
+         /usr/share/dbus-1/services/dev.nicoos.Api.service \
          /usr/local/bin/nicoos-session /usr/local/bin/nicoos-emergency-shell \
          /usr/local/bin/nicoos-emergency-console \
          /etc/systemd/system/nicoos-emergency-console.path \
@@ -150,6 +155,12 @@ systemctl enable NetworkManager.service >/dev/null 2>&1 || warn "impossibile abi
 systemctl enable bluetooth.service     >/dev/null 2>&1 || true
 systemctl enable power-profiles-daemon.service >/dev/null 2>&1 || true
 systemctl enable pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1 || true
+systemctl enable cockpit.socket >/dev/null 2>&1 || warn "impossibile abilitare cockpit.socket"
+systemctl enable firewalld.service >/dev/null 2>&1 || warn "impossibile abilitare firewalld"
+mkdir -p /etc/systemd/user/default.target.wants
+systemctl --global enable nicoos-update-check.timer >/dev/null 2>&1 || \
+    ln -sf /usr/lib/systemd/user/nicoos-update-check.timer \
+        /etc/systemd/user/default.target.wants/nicoos-update-check.timer
 systemctl set-default graphical.target >/dev/null 2>&1 || warn "impossibile impostare graphical.target come predefinito"
 
 # SDDM deve essere davvero il display manager di riferimento.

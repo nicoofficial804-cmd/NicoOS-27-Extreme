@@ -1,0 +1,59 @@
+#!/bin/sh
+# NicoSecurity — firewall, amministrazione locale e stato dei servizi.
+#
+# Cockpit ascolta solo su 127.0.0.1 (drop-in cockpit.socket); non esiste un
+# accesso remoto non autenticato. firewalld gestisce il firewall di sistema.
+set -eu
+
+status_text() {
+    printf 'Firewall: '
+    if command -v firewall-cmd >/dev/null 2>&1; then
+        firewall-cmd --state 2>/dev/null || printf 'non attivo'
+    else
+        printf 'firewalld non installato'
+    fi
+    printf '\nCockpit: '
+    systemctl is-active cockpit.socket 2>/dev/null || printf 'inattivo'
+    printf '\nAscolto Cockpit: '
+    ss -ltn 2>/dev/null | awk '$4 ~ /:9090$/ { print $4; found=1 } END { if (!found) print "solo locale/non in ascolto" }'
+    printf '\nRegole firewall attive:\n'
+    firewall-cmd --list-all 2>/dev/null || printf 'nessuna regola leggibile (serve autenticazione)\n'
+}
+
+if [ "${1:-}" = "--status" ]; then
+    status_text
+    exit 0
+fi
+
+choice=$(zenity --list --title="NicoSecurity" --width=520 --height=330 \
+    --text="Sicurezza e amministrazione di NicoOS 27 Extreme" \
+    --column="Strumento" --column="Descrizione" \
+    "Firewall" "firewall-config: zone, servizi e porte" \
+    "Cockpit" "Amministrazione web locale (127.0.0.1:9090)" \
+    "Stato" "Riepilogo di firewall, Cockpit e regole attive" \
+    --hide-header 2>/dev/null) || exit 0
+
+case "$choice" in
+    Firewall)
+        if command -v firewall-config >/dev/null 2>&1; then
+            exec firewall-config
+        fi
+        zenity --error --text="firewall-config non è installato. Usa `firewall-cmd` da terminale oppure reinstalla NicoSecurity."
+        exit 1
+        ;;
+    Cockpit)
+        # Il socket è abilitato all'installazione; questa attivazione è
+        # idempotente e non apre porte esterne (drop-in solo loopback).
+        systemctl start cockpit.socket >/dev/null 2>&1 || true
+        if command -v firefox >/dev/null 2>&1; then
+            exec firefox --new-window https://localhost:9090
+        fi
+        xdg-open https://localhost:9090 >/dev/null 2>&1 || {
+            zenity --error --text="Cockpit è attivo su https://localhost:9090, ma non c'è un browser installato."
+            exit 1
+        }
+        ;;
+    Stato)
+        status_text | zenity --text-info --title="NicoSecurity — stato" --width=640 --height=420
+        ;;
+esac

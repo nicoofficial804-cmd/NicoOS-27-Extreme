@@ -14,6 +14,28 @@ la tastiera predefinita è `it`, modificabile durante l'installazione.
 
 ---
 
+## Scarica — ISO1 Stable
+
+L'immagine stabile è pubblicata su GitHub Releases:
+
+- **Release**: [ISO1-stable](https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable)
+- **Wiki**: [NicoOS wiki](https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/wiki) (sorgente in [`docs/wiki/`](docs/wiki/))
+- **Domande**: [GitHub Discussions](https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions)
+
+L'ISO è di 2,6 GiB e supera il limite di 2 GiB per file di GitHub, quindi viene
+pubblicata in due parti (`NicoOS-27-Extreme-x86_64.iso.part-01` e `.part-02`).
+Scarica entrambe le parti, `JOIN-AND-VERIFY.sh` e il file `.sha256`, poi esegui:
+
+```sh
+chmod +x JOIN-AND-VERIFY.sh
+./JOIN-AND-VERIFY.sh
+```
+
+SHA-256 atteso: `0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`.
+Guida completa in [`docs/INSTALLATION-GUIDE.md`](docs/INSTALLATION-GUIDE.md).
+
+---
+
 ## Cosa c'è dentro
 
 | Componente | Descrizione |
@@ -24,6 +46,7 @@ la tastiera predefinita è `it`, modificabile durante l'installazione.
 | **Calamares** | Installer grafico con strategia **offline**: partizionamento, utente, locale, bootloader e scompattamento del root file system. |
 | **Shell di emergenza** | Se Hyprland non parte, la sessione consegna una TTY funzionante invece di rimandare l'utente al greeter in un ciclo. |
 | **Software incluso** | Firmware (AMD/Intel/NVIDIA), Mesa/Vulkan, PipeWire, NetworkManager, BlueZ, strumenti per tutti i file system (ext4, btrfs, xfs, f2fs, ntfs, LUKS, LVM, RAID), GRUB, memtest. |
+| **Applicazioni integrate** | NicoSettings, NicoUpdate, NicoRollback, NicoStorage, NicoNetwork, NicoLogs, NicoRecovery, NicoStore, NicoFile, NicoTerminal, NicoBackup, NicoWelcome, NicoShare, NicoClipboard, NicoTheme, NicoSecurity, NicoHardware e NicoPackage Manager. Octopi è la GUI pacman primaria; Discover gestisce solo Flatpak. Dettagli, pacchetti e limiti in [`docs/INTEGRATION-REPORT.md`](docs/INTEGRATION-REPORT.md). |
 
 La shell è documentata in dettaglio in [`nicoos27-shell/README.md`](nicoos27-shell/README.md)
 (indicato come `README_SHELL.md` nei commenti del codice) e le modifiche
@@ -125,10 +148,17 @@ versione per versione sono in [`nicoos27-shell/CHANGELOG.md`](nicoos27-shell/CHA
 5. **Pacchetti** (`build/steps/04-packages.sh`) — crea
    `calamares-3.4.2-2` e `nicoos-shell-1.0.0-1`, più il repository locale
    `[nicoos]` usato dal profilo archiso.
-6. **Profilo** — genera `archiso/pacman.conf` dal template, copia
+6. **Applicazioni** (`build/steps/05-apps.sh`) — compila Qt-Sudo 2.4.1 e
+   Octopi 0.19.0-3 dai sorgenti AUR e impacchetta LocalSend 1.19.0 dal `.deb`
+   ufficiale; tutti entrano nel repository `[nicoos]` con checksum fissati.
+7. **Integrazione** (`build/steps/06-integration.sh`) — crea il pacchetto
+   `nicoos-integration`: voci `.desktop` brandizzate, 19 icone generate,
+   wrapper, servizio D-Bus `dev.nicoos.Api`, timer NicoUpdate e default
+   GTK/KDE/WezTerm.
+8. **Profilo** — genera `archiso/pacman.conf` dal template, copia
    `./wallpapers/*` in `/usr/share/nicoos/wallpapers` e inserisce il pacchetto
    della shell nel root file system live.
-7. **ISO** — esegue `mkarchiso` (squashfs zstd, livello 12) in una cartella di
+9. **ISO** — esegue `mkarchiso` (squashfs zstd, livello 12) in una cartella di
    staging, verifica l'immagine prodotta (struttura ISO, `vmlinuz-linux` e
    `airootfs.sfs` presenti) e solo allora la pubblica con nome definitivo,
    checksum e manifest.
@@ -412,8 +442,40 @@ Hyprland non è scattato (mai una seconda istanza).
 | `SUPER+SHIFT+N` | Non disturbare |
 | `SUPER+SHIFT+R` | Avvia/ferma registrazione schermo |
 | `Print` / `SHIFT+Print` | Screenshot area / schermo intero |
-| `SUPER+Invio` | Terminale (`foot`) |
+| `SUPER+Invio` | NicoTerminal (`wezterm`) |
+| `SUPER+E` | NicoFile (`dolphin`) |
+| `SUPER+I` | NicoSettings (`gnome-control-center`) |
+| `SUPER+SHIFT+P` | NicoPackage Manager (`octopi`) |
 | `SUPER+Q` | Chiude la finestra attiva |
+
+### Applicazioni integrate
+
+Le applicazioni mantengono il codice e le funzioni upstream; NicoOS aggiunge
+nomi, icone, categorie, wrapper Wayland, configurazioni e servizi. Le voci
+brandizzate sono in `/usr/local/share/applications` e hanno la precedenza
+sulle voci upstream con lo stesso id. Octopi è l'unica GUI per pacman;
+NicoStore (Discover) non installa PackageKit e gestisce solo Flatpak.
+
+| Nome NicoOS | Upstream |
+|---|---|
+| NicoSettings | GNOME Control Center |
+| NicoUpdate / NicoPackage Manager | Octopi + `pacman-contrib` |
+| NicoRollback | Timeshift / Btrfs Assistant |
+| NicoStorage | Baobab |
+| NicoNetwork | NetworkManager + nm-connection-editor |
+| NicoLogs | KSystemLog |
+| NicoRecovery | SystemRescue (immagine verificata, voce GRUB) |
+| NicoStore | Discover (solo Flatpak) |
+| NicoFile | Dolphin |
+| NicoTerminal | WezTerm |
+| NicoBackup | Pika Backup |
+| NicoWelcome | wizard originale ispirato ad Archer |
+| NicoShare | LocalSend |
+| NicoClipboard | CopyQ (XWayland) |
+| NicoTheme | nwg-look |
+| NicoSecurity | Cockpit + firewalld (Cockpit solo loopback) |
+| NicoHardware | Mission Center + HardInfo2 |
+| API | `dev.nicoos.Api` su D-Bus di sessione |
 
 Le scorciatoie della shell vivono in `~/.config/hypr/nicoos-shell.lua` e
 parlano con la shell tramite il socket di controllo

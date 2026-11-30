@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoClipboard
+GenericName=Clipboard Manager
+GenericName[it]=Gestore appunti
+Comment=Clipboard history, search, history limits, shortcuts and privacy controls
+Comment[it]=Cronologia appunti, ricerca, limiti della cronologia, scorciatoie e controlli privacy
+Exec=nicoos-clipboard
+TryExec=nicoos-clipboard
+Icon=nicoos-clipboard
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.github.hluk.copyq
+Categories=Utility;
+Keywords=clipboard;copy;paste;history;copyq;
+Keywords[it]=appunti;copia;incolla;cronologia;copyq;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoClipboard
+X-NicoOS-Upstream=CopyQ

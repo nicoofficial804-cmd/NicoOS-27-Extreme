@@ -8,8 +8,6 @@ namespace nicoos {
 
 NotificationDaemon::NotificationDaemon(QObject* parent) : QObject(parent) {
     m_window = std::make_unique<NotificationWindow>();
-    connect(this, &NotificationDaemon::notificationReceived,
-            m_window.get(), &NotificationWindow::enqueue);
 }
 
 NotificationDaemon::~NotificationDaemon() = default;
@@ -53,7 +51,7 @@ uint NotificationDaemon::Notify(const QString& appName, uint replacesId, const Q
         return id;  // Non disturbare: accettata ma non mostrata
     }
 
-    emit notificationReceived(entry);
+    m_window->enqueue(entry);
     return id;
 }
 
@@ -66,7 +64,11 @@ QStringList NotificationDaemon::GetCapabilities() {
     return {"body", "icon-static", "persistence"};
 }
 
-QString NotificationDaemon::GetServerInformation_name() {
+QString NotificationDaemon::GetServerInformation(QString& vendor, QString& version,
+                                                   QString& specVersion) {
+    vendor = "NicoOS";
+    version = "27.0";
+    specVersion = "1.2";
     return "Notifiche NicoOS";
 }
 

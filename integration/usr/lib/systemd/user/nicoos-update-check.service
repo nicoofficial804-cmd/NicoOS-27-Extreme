@@ -1,0 +1,11 @@
+[Unit]
+Description=NicoOS update notification check
+Documentation=file:/usr/share/doc/nicoos-integration/INTEGRATION.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nicoos-update-check
+Nice=10
+IOSchedulingClass=idle

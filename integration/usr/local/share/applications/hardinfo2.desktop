@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoHardware Info
+GenericName=Hardware Information
+GenericName[it]=Informazioni hardware
+Comment=CPU, GPU, RAM, storage, battery, sensors, devices and drivers
+Comment[it]=CPU, GPU, RAM, archiviazione, batteria, sensori, dispositivi e driver
+Exec=nicoos-hardware-info
+TryExec=nicoos-hardware-info
+Icon=nicoos-hardware-info
+Terminal=false
+StartupNotify=true
+StartupWMClass=hardinfo2
+Categories=System;HardwareSettings;
+Keywords=hardware;cpu;gpu;ram;battery;sensors;drivers;hardinfo;
+Keywords[it]=hardware;cpu;gpu;ram;batteria;sensori;driver;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoHardware
+X-NicoOS-Upstream=HardInfo2

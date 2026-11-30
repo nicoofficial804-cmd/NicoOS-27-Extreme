@@ -1,0 +1,42 @@
+#!/bin/sh
+# nicoos-update-check — controllo aggiornamenti non invasivo.
+#
+# Usa `checkupdates` (pacman-contrib), che lavora su un database temporaneo e
+# non prende il lock di pacman: non può bloccare Octopi né un aggiornamento in
+# corso. Non installa nulla: mostra una notifica e lascia l'azione a NicoUpdate.
+set -u
+
+if [ "${1:-}" = "--status" ]; then
+    checkupdates 2>/dev/null || true
+    exit 0
+fi
+
+command -v checkupdates >/dev/null 2>&1 || exit 0
+command -v notify-send >/dev/null 2>&1 || exit 0
+
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/nicoos"
+cache_file="$cache_dir/updates-available"
+mkdir -p "$cache_dir" 2>/dev/null || exit 0
+
+updates=$(checkupdates 2>/dev/null)
+rc=$?
+if [ "$rc" -eq 2 ]; then
+    rm -f "$cache_file"
+    exit 0
+fi
+[ "$rc" -eq 0 ] || exit 0
+
+count=$(printf '%s\n' "$updates" | sed '/^[[:space:]]*$/d' | wc -l)
+[ "$count" -gt 0 ] || { rm -f "$cache_file"; exit 0; }
+
+previous=$(cat "$cache_file" 2>/dev/null || printf '0')
+printf '%s\n' "$count" >"$cache_file"
+
+# Notifica solo quando il numero cambia: un timer ogni poche ore non deve
+# produrre la stessa notifica a ogni esecuzione.
+[ "$previous" = "$count" ] && exit 0
+
+notify-send -a NicoUpdate -i nicoos-update -u normal \
+    -h string:x-canonical-private-synchronous:nicoos-updates \
+    "Aggiornamenti disponibili" \
+    "$count aggiornamenti pronti. Apri NicoUpdate per installarli."

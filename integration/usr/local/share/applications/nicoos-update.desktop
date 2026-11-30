@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoUpdate
+GenericName=System Updates
+GenericName[it]=Aggiornamenti di sistema
+Comment=Check and install Arch Linux updates with progress, errors and history
+Comment[it]=Controlla e installa gli aggiornamenti di Arch Linux con avanzamento, errori e cronologia
+Exec=nicoos-update
+TryExec=nicoos-update
+Icon=nicoos-update
+Terminal=false
+StartupNotify=true
+StartupWMClass=octopi
+Categories=System;PackageManager;
+Keywords=update;upgrade;pacman;system;octopi;
+Keywords[it]=aggiorna;aggiornamento;pacman;sistema;octopi;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoUpdate
+X-NicoOS-Upstream=Arch Linux package infrastructure + Octopi

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoBackup
+GenericName=Backup
+GenericName[it]=Backup
+Comment=Encrypted Borg backups, schedules, restore points, history and verification
+Comment[it]=Backup Borg cifrati, pianificazione, punti di ripristino, cronologia e verifica
+Exec=nicoos-backup
+TryExec=nicoos-backup
+Icon=nicoos-backup
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.gnome.World.PikaBackup
+Categories=System;Archiving;Utility;
+Keywords=backup;borg;restore;encryption;schedule;pika;
+Keywords[it]=backup;borg;ripristino;cifratura;pianificazione;pika;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoBackup
+X-NicoOS-Upstream=Pika Backup

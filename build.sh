@@ -133,6 +133,9 @@ Servono a girare come root solo dentro la sandbox. Verifica:
 
     log "verifica di coerenza del profilo (tools/check-profile.py)"
     python3 "$PROJ/tools/check-profile.py"
+
+    log "verifica del livello di integrazione applicativa (tools/check-integration.py)"
+    python3 "$PROJ/tools/check-integration.py"
 }
 
 generate_branding() {
@@ -180,10 +183,8 @@ if (( CLEAN )); then
     rm -rf -- "$B/root" "$B/stage" "$B/packages" "$B/work" "$B/src/build-shell"
 fi
 
-[[ -x $B/root/usr/bin/pacman ]] || {
-    log "preparazione del chroot di compilazione (toolchain)"
-    "$PROJ/build/steps/01-toolchain.sh"
-}
+log "verifica della toolchain di compilazione"
+"$PROJ/build/steps/01-toolchain.sh"
 
 [[ -x $B/stage/calamares/usr/bin/calamares ]] || {
     log "compilazione di Calamares 3.4.2 (AUR)"
@@ -203,6 +204,17 @@ fi
 
 log "impacchettamento di calamares e nicoos-shell nel repository [nicoos]"
 "$PROJ/build/steps/04-packages.sh"
+
+# Le applicazioni che non sono nei repository Arch (Octopi, Qt-Sudo,
+# LocalSend) vengono compilate dai sorgenti/deb upstream e aggiunte allo
+# stesso repository [nicoos].
+log "compilazione delle applicazioni integrate (Octopi, Qt-Sudo, LocalSend)"
+"$PROJ/build/steps/05-apps.sh"
+
+# Il livello NicoOS (voci .desktop, icone, wrapper, API D-Bus, default
+# GTK/KDE/WezTerm) è un pacchetto separato e tracciato da pacman.
+log "creazione del livello di integrazione nicoos-integration"
+"$PROJ/build/steps/06-integration.sh"
 
 # ---------------------------------------------------------------------------
 # 2. Preparazione del profilo archiso

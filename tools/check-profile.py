@@ -143,7 +143,7 @@ if require(packages_file.is_file(), f"{rel(packages_file)} mancante"):
             error(f"{rel(packages_file)}:{number}: '{name}' elencato più volte")
         else:
             seen[name] = number
-    for required_pkg in ("base", "linux", "sddm", "hyprland", "plymouth", "calamares"):
+    for required_pkg in ("base", "linux", "sddm", "hyprland", "plymouth", "calamares", "nicoos-integration"):
         require(required_pkg in seen, f"{rel(packages_file)}: manca il pacchetto '{required_pkg}'")
 
 # ---------------------------------------------------------------------------

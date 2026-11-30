@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoStore
+GenericName=Application Store
+GenericName[it]=Negozio applicazioni
+Comment=Flatpak application catalog, installation, removal, metadata and updates
+Comment[it]=Catalogo applicazioni Flatpak, installazione, rimozione, metadati e aggiornamenti
+Exec=nicoos-store
+TryExec=nicoos-store
+Icon=nicoos-store
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.kde.discover
+Categories=System;PackageManager;
+Keywords=store;flatpak;applications;install;remove;updates;
+Keywords[it]=negozio;flatpak;applicazioni;installa;rimuovi;aggiornamenti;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoStore
+X-NicoOS-Upstream=KDE Discover (Flatpak backend only)

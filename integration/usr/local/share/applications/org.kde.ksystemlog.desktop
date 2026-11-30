@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoLogs
+GenericName=System Log Viewer
+GenericName[it]=Visualizzatore log di sistema
+Comment=System, boot and service logs with search, filters, severity levels and live monitoring
+Comment[it]=Log di sistema, avvio e servizi con ricerca, filtri, livelli di gravità e monitoraggio live
+Exec=nicoos-logs
+TryExec=nicoos-logs
+Icon=nicoos-logs
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.kde.ksystemlog
+Categories=System;Monitor;
+Keywords=logs;journal;journalctl;boot;service;dmesg;ksystemlog;
+Keywords[it]=log;journal;journalctl;avvio;servizi;dmesg;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoLogs
+X-NicoOS-Upstream=KSystemLog

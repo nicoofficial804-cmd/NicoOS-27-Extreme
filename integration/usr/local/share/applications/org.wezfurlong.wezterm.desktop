@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoTerminal
+GenericName=Terminal Emulator
+GenericName[it]=Emulatore di terminale
+Comment=Terminal with tabs, split panes, configurable fonts, themes and search
+Comment[it]=Terminale con schede, pannelli divisi, font configurabili, temi e ricerca
+Exec=nicoos-terminal
+TryExec=nicoos-terminal
+Icon=nicoos-terminal
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.wezfurlong.wezterm
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;console;tabs;panes;wezterm;
+Keywords[it]=terminale;shell;console;scheda;pannelli;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoTerminal
+X-NicoOS-Upstream=WezTerm

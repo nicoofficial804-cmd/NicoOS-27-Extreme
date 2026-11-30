@@ -1,0 +1,187 @@
+#!/bin/sh
+# NicoRecovery — ambiente di recupero SystemRescue.
+#
+# L'immagine ufficiale SystemRescue 13.03 non viene inclusa nella ISO per non
+# aggiungere 1,4 GB a ogni installazione: viene scaricata su richiesta,
+# verificata con SHA-256 e registrata come voce GRUB separata. Dopo il primo
+# setup il recupero è raggiungibile dal menu di avvio, senza desktop.
+set -u
+
+VERSION="13.03"
+ISO_NAME="systemrescue-${VERSION}-amd64.iso"
+ISO_SHA256="b71b98ba6b92145524cb1a72206b9888a59861ad6fb05d127faf618ca0136891"
+ISO_URL="https://fastly-cdn.system-rescue.org/releases/${VERSION}/${ISO_NAME}"
+ISO_DIR="/var/lib/nicoos/recovery"
+ISO_PATH="$ISO_DIR/$ISO_NAME"
+GRUB_SCRIPT="/etc/grub.d/45_nicoos_recovery"
+ENTRY_NAME="NicoOS Recovery (SystemRescue)"
+DOC="/usr/share/doc/nicoos-integration/RECOVERY.md"
+
+status_text() {
+    printf 'SystemRescue %s\n' "$VERSION"
+    if [ -f "$ISO_PATH" ]; then
+        printf 'Immagine: installata (%s)\n' "$(du -h "$ISO_PATH" 2>/dev/null | cut -f1)"
+    else
+        printf 'Immagine: non installata\n'
+    fi
+    if [ -x "$GRUB_SCRIPT" ]; then
+        printf 'Voce GRUB: configurata\n'
+    else
+        printf 'Voce GRUB: non configurata\n'
+    fi
+    printf 'File system root: %s\n' "$(findmnt -n -o FSTYPE / 2>/dev/null || printf 'sconosciuto')"
+    printf 'GRUB: %s\n' "$(command -v grub-mkconfig >/dev/null 2>&1 && printf 'disponibile' || printf 'assente')"
+}
+
+need_root() {
+    if [ "$(id -u)" -ne 0 ]; then
+        printf 'NicoRecovery: questa operazione richiede i privilegi di root.\n' >&2
+        exit 1
+    fi
+}
+
+configure_grub() {
+    need_root
+    if [ ! -d /boot/grub ]; then
+        printf 'NicoRecovery: GRUB non trovato in /boot/grub; il sistema usa un altro bootloader.\n' >&2
+        printf "Copia manualmente %s e avvia SystemRescue dall'immagine.\n" "$ISO_PATH" >&2
+        return 1
+    fi
+    root_uuid=$(findmnt -n -o UUID / 2>/dev/null || true)
+    if [ -z "$root_uuid" ]; then
+        printf 'NicoRecovery: impossibile determinare l UUID del file system root.\n' >&2
+        return 1
+    fi
+
+    cat >"$GRUB_SCRIPT" <<EOF
+#!/bin/sh
+exec tail -n +3 "\$0"
+menuentry '$ENTRY_NAME' --class nicoos --class recovery {
+    insmod loopback
+    insmod iso9660
+    set isofile='$ISO_PATH'
+    search --no-floppy --file --set=root \$isofile
+    loopback loop \$isofile
+    linux (loop)/sysresccd/boot/x86_64/vmlinuz img_dev=/dev/disk/by-uuid/$root_uuid img_loop=\$isofile archisobasedir=sysresccd
+    initrd (loop)/sysresccd/boot/intel_ucode.img (loop)/sysresccd/boot/amd_ucode.img (loop)/sysresccd/boot/x86_64/sysresccd.img
+}
+EOF
+    chmod 0755 "$GRUB_SCRIPT"
+    grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || {
+        printf 'NicoRecovery: grub-mkconfig è fallito.\n' >&2
+        return 1
+    }
+    printf 'NicoRecovery: voce GRUB "%s" aggiunta.\n' "$ENTRY_NAME"
+}
+
+install_image() {
+    need_root
+    source_image=$1
+    [ -f "$source_image" ] || { printf 'Immagine assente: %s\n' "$source_image" >&2; exit 1; }
+    printf '%s  %s\n' "$ISO_SHA256" "$source_image" | sha256sum -c - >/dev/null || {
+        printf 'NicoRecovery: SHA-256 non corrispondente, immagine rifiutata.\n' >&2
+        exit 1
+    }
+    install -d -m 0755 "$ISO_DIR"
+    install -m 0644 "$source_image" "$ISO_PATH"
+    configure_grub
+}
+
+download_image() {
+    cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/nicoos/recovery"
+    mkdir -p "$cache_dir"
+    tmp="$cache_dir/$ISO_NAME.part"
+    rm -f "$tmp"
+
+    if command -v zenity >/dev/null 2>&1; then
+        if ! curl -fL --retry 3 --connect-timeout 20 -o "$tmp" "$ISO_URL" 2>&1 \
+            | zenity --progress --pulsate --auto-close --no-cancel --width=520 \
+                --title="NicoRecovery" --text="Download di SystemRescue $VERSION (1,4 GB)…"; then
+            rm -f "$tmp"
+            zenity --error --text="Download non riuscito. Controlla la connessione e riprova."
+            exit 1
+        fi
+    else
+        curl -fL --retry 3 --connect-timeout 20 -o "$tmp" "$ISO_URL" || exit 1
+    fi
+
+    if ! printf '%s  %s\n' "$ISO_SHA256" "$tmp" | sha256sum -c - >/dev/null; then
+        rm -f "$tmp"
+        printf 'NicoRecovery: checksum non valido, download scartato.\n' >&2
+        exit 1
+    fi
+
+    if command -v pkexec >/dev/null 2>&1; then
+        pkexec "$0" --install-image "$tmp" || {
+            rm -f "$tmp"
+            printf 'NicoRecovery: installazione annullata o fallita.\n' >&2
+            exit 1
+        }
+    else
+        install_image "$tmp"
+    fi
+    rm -f "$tmp"
+    status_text
+}
+
+remove_image() {
+    need_root
+    rm -f "$ISO_PATH" "$GRUB_SCRIPT"
+    rmdir "$ISO_DIR" 2>/dev/null || true
+    if [ -f /boot/grub/grub.cfg ]; then
+        grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+    fi
+    printf 'NicoRecovery: immagine e voce GRUB rimosse.\n'
+}
+
+reboot_recovery() {
+    if [ ! -f "$ISO_PATH" ] || [ ! -x "$GRUB_SCRIPT" ]; then
+        printf 'NicoRecovery: installa prima SystemRescue.\n' >&2
+        exit 1
+    fi
+    if command -v pkexec >/dev/null 2>&1; then
+        pkexec grub-reboot "$ENTRY_NAME" || exit 1
+        pkexec systemctl reboot
+    else
+        grub-reboot "$ENTRY_NAME" && systemctl reboot
+    fi
+}
+
+gui() {
+    status=$(status_text)
+    if [ -f "$ISO_PATH" ] && [ -x "$GRUB_SCRIPT" ]; then
+        choice=$(zenity --list --title="NicoRecovery" --width=560 --height=330 \
+            --text="$status" --column="Azione" \
+            "Riavvia in SystemRescue" "Rimuovi SystemRescue" "Apri documentazione" 2>/dev/null) || exit 0
+    else
+        choice=$(zenity --list --title="NicoRecovery" --width=560 --height=330 \
+            --text="$status" --column="Azione" \
+            "Scarica e installa SystemRescue (1,4 GB)" "Apri documentazione" 2>/dev/null) || exit 0
+    fi
+    case "$choice" in
+        "Scarica e installa SystemRescue (1,4 GB)") download_image ;;
+        "Riavvia in SystemRescue") reboot_recovery ;;
+        "Rimuovi SystemRescue")
+            if zenity --question --text="Rimuovere l'immagine SystemRescue e la voce GRUB?"; then
+                if command -v pkexec >/dev/null 2>&1; then pkexec "$0" --remove; else remove_image; fi
+            fi
+            ;;
+        "Apri documentazione")
+            if [ -f "$DOC" ]; then
+                zenity --text-info --title="NicoRecovery — documentazione" --width=760 --height=560 --filename="$DOC"
+            else
+                zenity --warning --text="Documentazione non trovata: $DOC"
+            fi
+            ;;
+    esac
+}
+
+case "${1:-}" in
+    --status) status_text ;;
+    --download) download_image ;;
+    --install-image) install_image "${2:-}" ;;
+    --remove) remove_image ;;
+    --reboot) reboot_recovery ;;
+    --gui) gui ;;
+    *) gui ;;
+esac

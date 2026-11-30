@@ -109,7 +109,11 @@ rm -f /usr/share/nicoos/airootfs.sfs
 # esplicito potrebbe essere trattato come dipendenza orfana dell'installer e
 # sparire. Marcarlo esplicitamente lo rende parte fissa della dotazione del
 # desktop (SUPER+Invio apre proprio foot).
-for prog in foot smartmontools; do
+for prog in foot smartmontools nicoos-integration octopi qt-sudo localsend \
+            gnome-control-center timeshift btrfs-assistant baobab \
+            network-manager-applet nm-connection-editor ksystemlog discover \
+            qqc2-desktop-style flatpak dolphin wezterm pika-backup copyq nwg-look cockpit \
+            firewalld firewall-config hardinfo2 mission-center zenity python-gobject firefox; do
     if pacman -Q "$prog" >/dev/null 2>&1; then
         if pacman -D --asexplicit "$prog" >/dev/null 2>&1; then
             log "$prog marcato come installato esplicitamente"

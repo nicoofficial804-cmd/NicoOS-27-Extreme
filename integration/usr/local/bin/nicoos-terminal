@@ -1,0 +1,6 @@
+#!/bin/sh
+# NicoTerminal — WezTerm con la configurazione NicoOS in ~/.config/wezterm.
+set -eu
+
+export TERM_PROGRAM=WezTerm
+exec wezterm "$@"

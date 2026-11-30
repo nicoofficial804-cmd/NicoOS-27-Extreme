@@ -1,0 +1,9 @@
+[Default Applications]
+inode/directory=org.kde.dolphin.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+text/html=firefox.desktop
+application/x-iso9660-image=org.kde.dolphin.desktop
+
+[Added Associations]
+inode/directory=org.kde.dolphin.desktop;

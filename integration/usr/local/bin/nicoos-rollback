@@ -1,0 +1,53 @@
+#!/bin/sh
+# NicoRollback — snapshot e punti di ripristino.
+#
+# Il file system root viene rilevato a runtime. Su Btrfs si usa Btrfs
+# Assistant (snapshot reali); su ext4/xfs/f2fs si usa Timeshift in modalità
+# rsync. Nessuna funzione viene promessa se il file system non la supporta.
+set -eu
+
+root_fs=$(findmnt -n -o FSTYPE / 2>/dev/null || printf 'unknown')
+
+# La ISO live gira da erofs/squashfs: non esistono snapshot del root e
+# Timeshift non può operare. Aprire comunque un avviso grafico è meglio che
+# uscire con errore quando la voce viene lanciata dal menu.
+case "$root_fs" in
+    erofs|squashfs|overlay)
+        if [ "${1:-}" != "--status" ] && command -v zenity >/dev/null 2>&1; then
+            exec zenity --info --title="NicoRollback" \
+                --text="I punti di ripristino sono disponibili sul sistema installato. La ISO live non ha un file system su cui creare snapshot."
+        fi
+        ;;
+esac
+
+if [ "${1:-}" = "--status" ]; then
+    printf 'root_fs=%s\n' "$root_fs"
+    case "$root_fs" in
+        btrfs)
+            printf 'snapshots=btrfs\n'
+            printf 'backend=btrfs-assistant\n'
+            ;;
+        *)
+            printf 'snapshots=rsync\n'
+            printf 'backend=timeshift\n'
+            ;;
+    esac
+    command -v btrfs-assistant >/dev/null 2>&1 && printf 'btrfs_assistant=yes\n' || printf 'btrfs_assistant=no\n'
+    command -v timeshift-launcher >/dev/null 2>&1 && printf 'timeshift=yes\n' || printf 'timeshift=no\n'
+    exit 0
+fi
+
+if [ "$root_fs" = btrfs ] && command -v btrfs-assistant >/dev/null 2>&1; then
+    exec btrfs-assistant "$@"
+fi
+
+if command -v timeshift-launcher >/dev/null 2>&1; then
+    exec timeshift-launcher "$@"
+fi
+
+if command -v timeshift-gtk >/dev/null 2>&1; then
+    exec timeshift-gtk "$@"
+fi
+
+printf 'NicoRollback: né Btrfs Assistant né Timeshift sono disponibili.\n' >&2
+exit 1

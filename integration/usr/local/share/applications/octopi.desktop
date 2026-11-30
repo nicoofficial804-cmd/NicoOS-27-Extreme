@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoPackage Manager (Octopi)
+GenericName=Pacman Package Manager
+GenericName[it]=Gestore pacchetti pacman
+Comment=Search, install, remove and inspect Arch Linux packages and dependencies
+Comment[it]=Cerca, installa, rimuovi e ispeziona pacchetti Arch Linux e dipendenze
+Exec=nicoos-packages
+TryExec=nicoos-packages
+Icon=nicoos-packages
+Terminal=false
+StartupNotify=true
+StartupWMClass=octopi
+Categories=System;PackageManager;
+Keywords=pacman;package;install;remove;update;octopi;dependencies;
+Keywords[it]=pacman;pacchetto;installa;rimuovi;aggiorna;octopi;dipendenze;
+X-NicoOS-App=true
+X-NicoOS-Component=Octopi
+X-NicoOS-Upstream=Octopi
+X-NicoOS-Primary-Pacman-GUI=true

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoNetwork
+GenericName=Network Connections
+GenericName[it]=Connessioni di rete
+Comment=Wi-Fi, Ethernet, connection profiles, IP configuration, DNS and diagnostics
+Comment[it]=Wi-Fi, Ethernet, profili di connessione, configurazione IP, DNS e diagnostica
+Exec=nicoos-network
+TryExec=nicoos-network
+Icon=nicoos-network
+Terminal=false
+StartupNotify=true
+StartupWMClass=nm-connection-editor
+Categories=Settings;Network;
+Keywords=network;wifi;ethernet;ip;dns;vpn;connection;
+Keywords[it]=rete;wifi;ethernet;ip;dns;vpn;connessione;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoNetwork
+X-NicoOS-Upstream=NetworkManager + nm-connection-editor

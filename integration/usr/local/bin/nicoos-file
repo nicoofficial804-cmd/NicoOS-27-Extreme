@@ -1,0 +1,6 @@
+#!/bin/sh
+# NicoFile — gestore file Dolphin su Wayland.
+set -eu
+
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
+exec dolphin "$@"

@@ -167,10 +167,11 @@ ROOT_GROUPS=(base base-devel)
 ROOT_PKGS=(
     cmake ninja pkgconf gcc
     qt6-base qt6-declarative qt6-svg qt6-tools qt6-translations
+    qtermwidget qt6-multimedia qt6-5compat
     layer-shell-qt
     extra-cmake-modules libglvnd
     kcoreaddons kpmcore libpwquality yaml-cpp
-    python
+    python git vala desktop-file-utils
 )
 
 missing=()

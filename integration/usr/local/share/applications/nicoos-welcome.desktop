@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoWelcome
+GenericName=Welcome
+GenericName[it]=Benvenuto
+Comment=First-boot language, timezone, keyboard and network configuration
+Comment[it]=Configurazione iniziale di lingua, fuso orario, tastiera e rete
+Exec=nicoos-welcome --force
+TryExec=nicoos-welcome
+Icon=nicoos-welcome
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=welcome;first boot;language;timezone;keyboard;network;setup;
+Keywords[it]=benvenuto;primo avvio;lingua;fuso orario;tastiera;rete;configurazione;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoWelcome
+X-NicoOS-Upstream=Archer (concept adapted; no upstream code copied)

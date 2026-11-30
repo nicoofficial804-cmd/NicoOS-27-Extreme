@@ -1,0 +1,9 @@
+#!/bin/sh
+# NicoUpdate — aggiornamenti di sistema tramite Octopi.
+#
+# `-sysupgrade` apre direttamente la vista di aggiornamento di Octopi, che usa
+# libalpm/pacman. NicoUpdate non implementa un secondo gestore pacchetti.
+set -eu
+
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
+exec octopi -sysupgrade "$@"

@@ -1,0 +1,109 @@
+#!/bin/sh
+# NicoWelcome — configurazione iniziale di NicoOS 27 Extreme.
+#
+# Wizard di primo accesso (lingua, fuso orario, tastiera, rete). Non crea
+# utenti: l'account è già stato creato da Calamares. Il marcatore
+# ~/.config/nicoos/welcome-done impedisce che il wizard ricompaia a ogni
+# login; `--force` lo riapre esplicitamente. Sulla ISO live non parte.
+set -u
+
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/nicoos/welcome-done"
+layout_file="${XDG_CONFIG_HOME:-$HOME/.config}/nicoos/keyboard-layout"
+
+if [ -d /run/archiso ] && [ "${1:-}" != "--force" ]; then
+    exit 0
+fi
+
+if [ "${1:-}" = "--autostart" ] && [ -f "$marker" ]; then
+    exit 0
+fi
+if [ "${1:-}" = "--check" ]; then
+    [ -f "$marker" ] && exit 0 || exit 1
+fi
+
+command -v zenity >/dev/null 2>&1 || exit 0
+
+mark_done() {
+    mkdir -p "$(dirname "$marker")"
+    date -Is >"$marker"
+}
+
+if ! zenity --question --title="Benvenuto in NicoOS 27 Extreme" --width=560 \
+    --text="Il sistema è installato. Vuoi configurare lingua, fuso orario, tastiera e rete adesso?\n\nPotrai riaprire questa procedura da NicoWelcome nel launcher." \
+    --ok-label="Configura" --cancel-label="Salta"; then
+    mark_done
+    exit 0
+fi
+
+# --- lingua ---------------------------------------------------------------
+language=$(zenity --list --title="Lingua di sistema" --width=460 --height=330 \
+    --text="Scegli la lingua del sistema. La shell NicoOS e le applicazioni la useranno al prossimo accesso." \
+    --column="Codice" --column="Lingua" \
+    it "Italiano" en "English" fr "Français" es "Español" de "Deutsch" \
+    --hide-header 2>/dev/null) || language=""
+
+if [ -n "$language" ]; then
+    case "$language" in
+        it|en|fr|es|de) ;;
+        *) language="" ;;
+    esac
+fi
+if [ -n "$language" ]; then
+    case "$language" in
+        it) locale="it_IT.UTF-8" ;;
+        en) locale="en_US.UTF-8" ;;
+        fr) locale="fr_FR.UTF-8" ;;
+        es) locale="es_ES.UTF-8" ;;
+        de) locale="de_DE.UTF-8" ;;
+    esac
+    if command -v pkexec >/dev/null 2>&1; then
+        pkexec localectl set-locale "LANG=$locale" >/dev/null 2>&1 || \
+            zenity --warning --text="Impossibile applicare la lingua di sistema. Potrai cambiarla da NicoSettings → Regione e lingua."
+    fi
+fi
+
+# --- fuso orario ----------------------------------------------------------
+current_tz=$(timedatectl show -p Timezone --value 2>/dev/null || printf 'UTC')
+timezone=$(zenity --entry --title="Fuso orario" --width=480 \
+    --text="Inserisci il fuso orario (es. Europe/Rome)." \
+    --entry-text="$current_tz" 2>/dev/null) || timezone=""
+if [ -n "$timezone" ]; then
+    if timedatectl list-timezones 2>/dev/null | grep -Fxq "$timezone"; then
+        command -v pkexec >/dev/null 2>&1 && \
+            pkexec timedatectl set-timezone "$timezone" >/dev/null 2>&1 || \
+            zenity --warning --text="Impossibile impostare il fuso orario."
+    else
+        zenity --warning --text="Fuso orario non valido: $timezone"
+    fi
+fi
+
+# --- tastiera -------------------------------------------------------------
+current_layout=$(localectl status 2>/dev/null | sed -n 's/.*X11 Layout: *//p' | head -n1)
+[ -n "$current_layout" ] || current_layout=it
+layout=$(zenity --entry --title="Tastiera" --width=480 \
+    --text="Layout della tastiera (es. it, us, de, fr, es)." \
+    --entry-text="$current_layout" 2>/dev/null) || layout=""
+if [ -n "$layout" ]; then
+    mkdir -p "$(dirname "$layout_file")"
+    printf '%s\n' "$layout" >"$layout_file"
+    command -v hyprctl >/dev/null 2>&1 && hyprctl keyword input:kb_layout "$layout" >/dev/null 2>&1 || true
+    command -v pkexec >/dev/null 2>&1 && \
+        pkexec localectl set-keymap "$layout" >/dev/null 2>&1 || true
+fi
+
+# --- rete -----------------------------------------------------------------
+if zenity --question --title="Rete" --width=480 \
+    --text="Vuoi aprire la configurazione delle connessioni di rete?" \
+    --ok-label="Apri" --cancel-label="No"; then
+    if command -v nm-connection-editor >/dev/null 2>&1; then
+        nm-connection-editor >/dev/null 2>&1 &
+    else
+        zenity --warning --text="NicoNetwork non è disponibile."
+    fi
+fi
+
+zenity --info --title="NicoOS è pronto" --width=520 \
+    --text="Configurazione iniziale completata.\n\n• SUPER+R — launcher\n• SUPER+N — centro di controllo\n• SUPER+Invio — NicoTerminal\n• SUPER+E — NicoFile\n• SUPER+I — NicoSettings\n\nLe applicazioni integrate sono nel launcher con i nomi NicoOS." \
+    >/dev/null 2>&1 || true
+
+mark_done

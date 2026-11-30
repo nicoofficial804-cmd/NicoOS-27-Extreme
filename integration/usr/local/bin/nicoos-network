@@ -1,0 +1,10 @@
+#!/bin/sh
+# NicoNetwork — profili e diagnostica di rete.
+#
+# NetworkManager resta il backend; nm-connection-editor è l'editor completo
+# dei profili (la shell NicoOS offre il pannello rapido Wi-Fi/Bluetooth).
+set -eu
+
+export GDK_BACKEND="${GDK_BACKEND:-wayland,x11}"
+export GTK_THEME="${GTK_THEME:-Adwaita-dark}"
+exec nm-connection-editor "$@"

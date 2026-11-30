@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoSecurity
+GenericName=Security and Administration
+GenericName[it]=Sicurezza e amministrazione
+Comment=Firewall management, local Cockpit administration and service diagnostics
+Comment[it]=Gestione firewall, amministrazione Cockpit locale e diagnostica dei servizi
+Exec=nicoos-security
+TryExec=nicoos-security
+Icon=nicoos-security
+Terminal=false
+StartupNotify=true
+Categories=System;Security;
+Keywords=security;firewall;cockpit;firewalld;services;diagnostics;
+Keywords[it]=sicurezza;firewall;cockpit;firewalld;servizi;diagnostica;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoSecurity
+X-NicoOS-Upstream=Cockpit + firewalld (loopback only)

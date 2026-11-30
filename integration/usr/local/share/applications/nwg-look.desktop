@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoTheme
+GenericName=Appearance
+GenericName[it]=Aspetto
+Comment=GTK themes, icon themes, cursor themes and NicoOS accent colors
+Comment[it]=Temi GTK, temi icone, temi cursore e colori d'accento NicoOS
+Exec=nicoos-theme
+TryExec=nicoos-theme
+Icon=nicoos-theme
+Terminal=false
+StartupNotify=true
+StartupWMClass=nwg-look
+Categories=Settings;DesktopSettings;
+Keywords=theme;appearance;icons;cursor;gtk;nwg-look;
+Keywords[it]=tema;aspetto;icone;cursore;gtk;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoTheme
+X-NicoOS-Upstream=nwg-look

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>NicoOS Theme</title>
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17212b"/>
+      <stop offset="1" stop-color="#0a0e13"/>
+    </linearGradient>
+  </defs>
+  <polygon points="64.00,10.00 110.77,37.00 110.77,91.00 64.00,118.00 17.23,91.00 17.23,37.00" fill="url(#badge)" stroke="#e3272b" stroke-width="5"/>
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#e3272b" stroke-width="1" opacity="0.35"/>
+  <g fill="none" stroke="#f3f6fa" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 29a35 35 0 1 0 0 70c7 0 9-4 9-9 0-3-2-5-2-8 0-5 4-9 10-9h9a13 13 0 0 0 13-13c0-17-17-31-39-31z"/><circle cx="47" cy="52" r="4" fill="#e3272b" stroke="none"/><circle cx="63" cy="43" r="4" fill="#e3272b" stroke="none"/><circle cx="79" cy="52" r="4" fill="#e3272b" stroke="none"/><circle cx="48" cy="72" r="4" fill="#e3272b" stroke="none"/>
+  </g>
+  <rect x="52" y="106" width="24" height="3" rx="1.5" fill="#e3272b"/>
+</svg>

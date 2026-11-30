@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoRollback
+GenericName=System Snapshots and Restore Points
+GenericName[it]=Snapshot e punti di ripristino
+Comment=Snapshot management, restore points, scheduling and recovery integration
+Comment[it]=Gestione snapshot, punti di ripristino, pianificazione e integrazione con il recupero
+Exec=nicoos-rollback
+TryExec=nicoos-rollback
+Icon=nicoos-rollback
+Terminal=false
+StartupNotify=true
+StartupWMClass=timeshift-gtk
+Categories=System;Utility;
+X-NicoOS-Category=Backup;
+Keywords=snapshot;restore;rollback;timeshift;btrfs;recovery;
+Keywords[it]=snapshot;ripristino;rollback;timeshift;btrfs;recupero;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoRollback
+X-NicoOS-Upstream=Timeshift + Btrfs Assistant (filesystem-detected)

@@ -124,6 +124,9 @@ cleanup() {
     if (( KEEP )); then
         printf 'cartella del test: %s\n' "$WORK"
     else
+        # xorriso estrae i file read-only: senza ripristinare la scrittura la
+        # cartella temporanea non è rimovibile e il test lascia rifiuti in /tmp.
+        chmod -R u+w -- "$WORK" 2>/dev/null || true
         rm -rf -- "$WORK"
     fi
     exit "$status"
@@ -150,7 +153,7 @@ qemu-system-x86_64 \
     -smp "$CPUS" \
     -kernel "$WORK/boot/vmlinuz-linux" \
     -initrd "$WORK/boot/initramfs-linux.img" \
-    -append "archisobasedir=arch archisolabel=$LABEL console=ttyS0 nicoos.smoke=1 quiet loglevel=4" \
+    -append "archisobasedir=arch archisolabel=$LABEL console=ttyS0 nicoos.smoke=1 quiet loglevel=4 systemd.journald.forward_to_console=1" \
     -cdrom "$ISO" \
     -display none \
     -serial "file:$LOG" \

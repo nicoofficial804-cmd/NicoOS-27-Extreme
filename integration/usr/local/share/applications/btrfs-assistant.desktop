@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoRollback (Btrfs)
+GenericName=Btrfs Snapshots
+GenericName[it]=Snapshot Btrfs
+Comment=Browse, create and restore Btrfs snapshots and subvolume layout
+Comment[it]=Sfoglia, crea e ripristina snapshot Btrfs e la struttura dei subvolume
+Exec=btrfs-assistant
+TryExec=btrfs-assistant
+Icon=nicoos-rollback
+Terminal=false
+StartupNotify=true
+StartupWMClass=btrfs-assistant
+Categories=System;Utility;
+X-NicoOS-Category=Backup;
+Keywords=btrfs;snapshot;subvolume;restore;rollback;
+Keywords[it]=btrfs;snapshot;subvolume;ripristino;rollback;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoRollback
+X-NicoOS-Upstream=Btrfs Assistant

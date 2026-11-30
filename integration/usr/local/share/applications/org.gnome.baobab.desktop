@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoStorage
+GenericName=Disk Usage Analyzer
+GenericName[it]=Analizzatore dello spazio su disco
+Comment=Visualize disk usage, directory sizes, storage breakdown and large files
+Comment[it]=Visualizza occupazione del disco, dimensioni delle cartelle, ripartizione dello spazio e file di grandi dimensioni
+Exec=nicoos-storage
+TryExec=nicoos-storage
+Icon=nicoos-storage
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.gnome.baobab
+Categories=System;Filesystem;Utility;
+Keywords=disk;storage;space;usage;filesystem;baobab;
+Keywords[it]=disco;spazio;occupazione;archiviazione;filesystem;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoStorage
+X-NicoOS-Upstream=GNOME Disk Usage Analyzer (Baobab)

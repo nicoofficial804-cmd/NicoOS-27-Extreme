@@ -124,6 +124,44 @@ ttf-dejavu
 ttf-jetbrains-mono-nerd
 noto-fonts-emoji
 
+# --- applicazioni integrate di NicoOS 27 ------------------------------------
+# nicoos-integration contiene voci .desktop, icone, wrapper, API D-Bus e
+# default visivi; octopi/qt-sudo/localsend vengono dal repository [nicoos].
+nicoos-integration
+octopi
+qt-sudo
+localsend
+gnome-control-center
+pacman-contrib
+timeshift
+btrfs-assistant
+baobab
+network-manager-applet
+nm-connection-editor
+ksystemlog
+discover
+qqc2-desktop-style
+flatpak
+dolphin
+wezterm
+pika-backup
+copyq
+nwg-look
+cockpit
+firewalld
+firewall-config
+nftables
+hardinfo2
+mission-center
+zenity
+python-gobject
+firefox
+xdg-desktop-portal-gtk
+lm_sensors
+pciutils
+usbutils
+dmidecode
+
 # --- installer --------------------------------------------------------------
 calamares
 kpmcore

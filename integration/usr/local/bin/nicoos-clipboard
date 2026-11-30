@@ -1,0 +1,29 @@
+#!/bin/sh
+# NicoClipboard — cronologia appunti con CopyQ.
+#
+# Su Wayland CopyQ usa il clipboard XWayland (QT_QPA_PLATFORM=xcb): la storia
+# nativa Wayland resta quella della shell NicoOS (SUPER+V, wl-clipboard +
+# cliphist). CopyQ non viene avviato automaticamente, così non ci sono due
+# processi che osservano gli appunti nello stesso momento.
+set -eu
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/copyq"
+config_file="$config_dir/copyq.conf"
+
+if [ ! -f "$config_file" ]; then
+    mkdir -p "$config_dir"
+    cat >"$config_file" <<'EOF'
+[General]
+maxitems=200
+save_filter_history=false
+check_clipboard=true
+copy_clipboard=true
+activate_item_on_enter=false
+move_item_on_enter=false
+show_tooltips=true
+hide_toolwindow=false
+EOF
+fi
+
+export QT_QPA_PLATFORM=xcb
+exec copyq "$@"

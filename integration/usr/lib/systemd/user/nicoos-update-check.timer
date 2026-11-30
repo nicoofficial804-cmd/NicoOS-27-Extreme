@@ -1,0 +1,12 @@
+[Unit]
+Description=NicoOS periodic update check
+Documentation=file:/usr/share/doc/nicoos-integration/INTEGRATION.md
+
+[Timer]
+OnCalendar=*-*-* 09,15,21:00:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=nicoos-update-check.service
+
+[Install]
+WantedBy=timers.target

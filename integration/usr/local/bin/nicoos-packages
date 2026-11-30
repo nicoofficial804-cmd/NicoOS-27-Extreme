@@ -1,0 +1,10 @@
+#!/bin/sh
+# NicoPackage Manager — Octopi, l'interfaccia grafica pacman di NicoOS.
+#
+# Octopi è l'unico gestore grafico dei pacchetti nativi: NicoStore (Discover)
+# gestisce soltanto Flatpak. Non avviare due transazioni pacman insieme:
+# Octopi usa il lock di pacman e lo stesso vale per questo wrapper.
+set -eu
+
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
+exec octopi "$@"

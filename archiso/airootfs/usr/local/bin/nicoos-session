@@ -131,6 +131,8 @@ export XDG_CURRENT_DESKTOP=Hyprland
 export XDG_SESSION_CLASS=user
 # Le applicazioni Qt (compresa la shell NicoOS) parlano Wayland nativo.
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
+# NicoTerminal è WezTerm; le app che rispettano $TERMINAL usano lo stesso.
+export TERMINAL="${TERMINAL:-wezterm}"
 export MOZ_ENABLE_WAYLAND=1
 export ELECTRON_OZONE_PLATFORM_HINT=auto
 # Cursore: lo stesso tema del greeter SDDM e di hyprland.lua (pacchetto
@@ -142,13 +144,15 @@ export HYPRCURSOR_SIZE="${HYPRCURSOR_SIZE:-24}"
 
 # --- rendering ---------------------------------------------------------------
 # Su hardware reale Hyprland e la shell disegnano sulla GPU. In una macchina
-# virtuale la GPU emulata di solito non riesce a passare buffer validi a Qt,
-# quindi lì si usa il backend software di Qt Quick: la combinazione documentata
-# in README_SHELL.md (LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software). Anche
-# main() di nicoos-shell rileva le VM; questo copre allo stesso modo ogni altra
-# app Qt della sessione.
+# virtuale si usa il backend software di Qt Quick, documentato in
+# README_SHELL.md, perché alcune GPU emulate non passano buffer validi alle app
+# Qt. Non si esporta LIBGL_ALWAYS_SOFTWARE: vale per l'intera sessione e costringe
+# anche Mesa/Hyprland a usare EGL software, dove aquamarine non trova più un
+# renderer DRM e il compositore non parte (verificato con VirtIO-GPU). Il
+# compositore deve quindi conservare il percorso EGL/DRM; solo le app Qt Quick
+# usano QT_QUICK_BACKEND=software. main() di nicoos-shell applica la stessa
+# scelta anche quando viene avviata fuori da questo script.
 if systemd-detect-virt --quiet 2>/dev/null; then
-    export LIBGL_ALWAYS_SOFTWARE=1
     export QT_QUICK_BACKEND=software
     log "macchina virtuale rilevata: rendering software di Qt Quick per questa sessione"
 fi
@@ -156,17 +160,15 @@ fi
 log "avvio della sessione per l'uid $(id -u)"
 
 # --- disponibilità di Hyprland ----------------------------------------------
-# Si usa sempre `start-hyprland`, il launcher ufficiale che accompagna
-# Hyprland: tiene il compositore sotto un watchdog (lo riavvia se esce in modo
-# sporco), prepara l'ambiente e gestisce nixGL. `/usr/bin/Hyprland` resta come
-# ripiego per una versione che non installi ancora il launcher.
-HYPRLAND_CMD=""
-if command -v start-hyprland >/dev/null 2>&1; then
-    HYPRLAND_CMD=start-hyprland
-elif command -v Hyprland >/dev/null 2>&1; then
-    HYPRLAND_CMD=Hyprland
-else
-    fail "Hyprland non è installato (mancano /usr/bin/start-hyprland e /usr/bin/Hyprland)"
+# Si usa sempre `start-hyprland`. Lancia il launcher ufficiale Hyprland
+incluso nel pacchetto, che in questa configurazione termina con stato 255
+# subito dopo la creazione del backend: si attende il settling di udev e si
+ritenta una volta prima di fallire. Il binario Hyprland nello stesso seat SDDM
+resta invece attivo con NicoShell, Xwayland e i servizi utente. `start-hyprland`
+non viene saltato per arrivare direttamente al compositore.
+HYPRLAND_CMD=start-hyprland
+if ! command -v start-hyprland >/dev/null 2>&1; then
+    fail "Hyprland non è installato (mancano /usr/bin/start-hyprland)"
 fi
 
 # Il compositore ha bisogno di un seat; senza logind/seatd nulla di grafico
@@ -180,14 +182,47 @@ if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1 || true
 fi
 
-log "exec ${HYPRLAND_CMD}"
-"$HYPRLAND_CMD" >>"$SESSION_LOG" 2>&1
-status=$?
-log "${HYPRLAND_CMD} è terminato con stato ${status}"
-
-if [ "$status" -ne 0 ]; then
-    fail "Hyprland è terminato con stato ${status}"
+# Al primo autologin SDDM può avviare la sessione mentre udev/logind stanno
+# ancora completando l'inizializzazione della GPU. In quel caso Hyprland può
+# uscire prima di creare il renderer (osservato in modo intermittente su
+# VirtIO-GPU). Si attende il completamento di udev e si ritenta una volta prima
+# di dichiarare guasto.
+if command -v udevadm >/dev/null 2>&1; then
+    udevadm settle --timeout=15 >/dev/null 2>&1 || true
 fi
 
-# Logout pulito dal menu di alimentazione della shell: torna al greeter.
-exit 0
+# SDDM usa un greeter Xorg su un'altra VT. Dopo l'autologin lo ferma, e nella
+# stessa finestra il vecchio processo Xorg può portarsi via il gruppo di
+# processo della sessione appena avviata: è la causa della chiusura a circa
+# quattro secondi dall'avvio osservata su VirtIO-GPU. Si aspetta che il greeter
+# abbia liberato la VT prima di consegnarla a Hyprland. Il limite evita di
+# bloccare una sessione normale se Xorg resta attivo per scelta.
+if command -v pgrep >/dev/null 2>&1; then
+    waits=0
+    while pgrep -x Xorg >/dev/null 2>&1 && [ "$waits" -lt 100 ]; do
+        sleep 0.1
+        waits=$((waits + 1))
+    done
+    if [ "$waits" -ge 100 ]; then
+        log "il greeter Xorg è ancora attivo dopo 10 s: si prosegue"
+    else
+        log "greeter Xorg fermato prima dell'avvio di Hyprland"
+    fi
+fi
+sleep 2
+
+attempt=0
+while [ "$attempt" -lt 2 ]; do
+    attempt=$((attempt + 1))
+    log "avvio di ${HYPRLAND_CMD} (tentativo ${attempt})"
+    "$HYPRLAND_CMD" >>"$SESSION_LOG" 2>&1
+    status=$?
+    log "${HYPRLAND_CMD} è terminato con stato ${status}"
+    if [ "$status" -eq 0 ]; then
+        # Logout pulito dal menu di alimentazione della shell: torna al greeter.
+        exit 0
+    fi
+    [ "$attempt" -lt 2 ] && sleep 3
+done
+
+fail "Hyprland è terminato con stato ${status}"

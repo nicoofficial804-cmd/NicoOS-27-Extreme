@@ -1,0 +1,6 @@
+/* NicoOS 27 Extreme — accento del marchio (rosso ufficiale). */
+@define-color accent_color #e3272b;
+@define-color accent_bg_color #e3272b;
+@define-color accent_fg_color #ffffff;
+@define-color theme_selected_bg_color #e3272b;
+@define-color theme_selected_fg_color #ffffff;

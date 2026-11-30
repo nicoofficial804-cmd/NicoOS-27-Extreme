@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoFile
+GenericName=File Manager
+GenericName[it]=Gestore file
+Comment=File navigation, tabs, split view, previews, searches and removable drives
+Comment[it]=Navigazione file, schede, vista divisa, anteprime, ricerche e unità rimovibili
+Exec=nicoos-file
+TryExec=nicoos-file
+Icon=nicoos-file
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.kde.dolphin
+Categories=System;FileManager;
+Keywords=files;folder;browser;dolphin;tabs;split;
+Keywords[it]=file;cartelle;esplora;dolphin;scheda;vista;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoFile
+X-NicoOS-Upstream=Dolphin

@@ -1,0 +1,40 @@
+#!/bin/sh
+# NicoTheme — temi GTK, icone e cursori con nwg-look.
+#
+# NicoOS prepara i file GTK/KDE con l'accento del sistema; nwg-look gestisce
+# il resto. `nicoos-theme --sync` riscrive solo i file di accento, senza
+# sovrascrivere le scelte fatte in nwg-look.
+set -eu
+
+accent="#e3272b"
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/nicoos/nicoos.conf"
+if [ -r "$conf" ]; then
+    value=$(sed -n 's/^[[:space:]]*accent_color[[:space:]]*=[[:space:]]*//p' "$conf" | head -n1)
+    case "$value" in
+        '#'[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) accent=$value ;;
+    esac
+fi
+
+write_css() {
+    dir="${XDG_CONFIG_HOME:-$HOME/.config}/$1"
+    mkdir -p "$dir"
+    cat >"$dir/gtk.css" <<EOF
+/* NicoOS 27 Extreme — accento sincronizzato da nicoos.conf */
+@define-color accent_color $accent;
+@define-color accent_bg_color $accent;
+@define-color accent_fg_color #ffffff;
+@define-color theme_selected_bg_color $accent;
+@define-color theme_selected_fg_color #ffffff;
+EOF
+}
+
+if [ "${1:-}" = "--sync" ]; then
+    write_css gtk-3.0
+    write_css gtk-4.0
+    exit 0
+fi
+
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/gtk.css" ] || write_css gtk-3.0
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css" ] || write_css gtk-4.0
+
+exec nwg-look "$@"

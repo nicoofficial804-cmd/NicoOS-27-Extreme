@@ -27,6 +27,7 @@ class NotificationWindow;
 // desktop invece che con qualcosa di specifico di NicoOS.
 class NotificationDaemon : public QObject, protected QDBusContext {
     Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Notifications")
 
 public:
     explicit NotificationDaemon(QObject* parent = nullptr);
@@ -54,15 +55,11 @@ public slots:
 
     void CloseNotification(uint id);
     QStringList GetCapabilities();
-    QString GetServerInformation_name();
+    QString GetServerInformation(QString& vendor, QString& version, QString& specVersion);
 
 signals:
     void NotificationClosed(uint id, uint reason);
     void ActionInvoked(uint id, const QString& actionKey);
-
-    // Segnale Qt interno (non esposto su D-Bus) usato per pilotare la finestra
-    // e la coda dei popup delle notifiche.
-    void notificationReceived(const NotificationEntry& entry);
 
 private:
     uint m_nextId{1};

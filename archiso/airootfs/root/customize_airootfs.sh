@@ -137,7 +137,18 @@ systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl enable power-profiles-daemon.service
 systemctl enable fstrim.timer
+# NicoSecurity: Cockpit è raggiungibile solo da loopback (drop-in in
+# /etc/systemd/system/cockpit.socket.d); firewalld è il firewall del sistema.
+systemctl enable cockpit.socket
+systemctl enable firewalld.service
 systemctl set-default graphical.target
+
+# NicoUpdate: timer utente valido per tutti gli account, anche quelli creati
+# dopo l'installazione. Il symlink è anche nel pacchetto nicoos-integration.
+mkdir -p /etc/systemd/user/default.target.wants
+systemctl --global enable nicoos-update-check.timer >/dev/null 2>&1 || \
+    ln -sf /usr/lib/systemd/user/nicoos-update-check.timer \
+        /etc/systemd/user/default.target.wants/nicoos-update-check.timer
 
 # SDDM è il display manager di riferimento. graphical.target avvia il desktop
 # tramite questo alias (Wants=display-manager.service), e sddm.service ha solo

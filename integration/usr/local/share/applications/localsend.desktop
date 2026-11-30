@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NicoShare
+GenericName=Local File Sharing
+GenericName[it]=Condivisione file locale
+Comment=Device discovery, secure local transfers, receive files and transfer progress
+Comment[it]=Scoperta dispositivi, trasferimenti locali sicuri, ricezione file e avanzamento
+Exec=nicoos-share
+TryExec=nicoos-share
+Icon=nicoos-share
+Terminal=false
+StartupNotify=true
+StartupWMClass=localsend
+Categories=Network;FileTransfer;Utility;
+Keywords=share;send;receive;transfer;localsend;airdrop;
+Keywords[it]=condividi;invia;ricevi;trasferimento;localsend;
+X-NicoOS-App=true
+X-NicoOS-Component=NicoShare
+X-NicoOS-Upstream=LocalSend

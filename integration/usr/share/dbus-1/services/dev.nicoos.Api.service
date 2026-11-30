@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=dev.nicoos.Api
+Exec=/usr/lib/nicoos/nicoos-api
