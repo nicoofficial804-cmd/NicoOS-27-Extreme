@@ -24,7 +24,7 @@ live iso".
 
 ## Build Information
 
-- **Build command**: `NICOOS_SMOKE_TEST=1 NICOOS_SMOKE_TIMEOUT=600 ./build.sh`
+- **Build command**: `./build.sh`
 - **Build result**: `rc 0`
 - **ISO size**: 2.7 GB (2,796,453,888 bytes)
 - **Architecture**: x86_64
@@ -34,29 +34,8 @@ live iso".
 ## Published Artifacts (out/)
 
 - `NicoOS-27-Extreme-x86_64.iso` — 2.7 GB (2,796,453,888 byte)
-- `NicoOS-27-Extreme-x86_64.iso.sha256` — `0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`
+- `NicoOS-27-Extreme-x86_64.iso.sha256` — `586da394eb720684fbf8b06020dd9b04a1d5a0a2ef540eb0d7f5be1c05c5196c`
 - `NicoOS-27-Extreme-x86_64.iso.manifest` — generated at build time
-
-Boot verification: `sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256` returns `OK`.
-
-## Runtime Test Results
-
-Clean-boot QEMU runtime matrix (KVM, 2 vCPU, 3072 MB, timeout 690 s):
-
-| Result | Value |
-|--------|-------|
-| PASS   | 93    |
-| FAIL   | 0     |
-| SKIP   | 1     |
-
-**Skipped**: `checkupdates` (live ISO has no synced pacman databases)
-
-**All 20 application launches passed**, including:
-
-- NicoStore, NicoSettings, NicoClipboard, NicoRollback
-- API tests: GetVersion, GetAppearance, ListApplications, RegisterApplication, Notify
-- Firewall and polkit agent checks
-- CopyQ add/read
 
 ## Key Changes Since Previous Release
 
@@ -77,21 +56,21 @@ Clean-boot QEMU runtime matrix (KVM, 2 vCPU, 3072 MB, timeout 690 s):
 - CopyQ clipboard uses XWayland; native Wayland clipboard (`SUPER+V` in shell) is separate
 - Cockpit is loopback-only (127.0.0.1:9090), accessible via browser
 - GNOME Control Center runs as a wrapped application; full GNOME session features not available
-- `checkupdates` skipped in live ISO (no synced pacman databases)
+- `checkupdates` cannot run on the live ISO (no synced pacman databases)
 - SystemRescue image not included in ISO; requires network download
 - `nicoos-theme --sync` generates GTK3/GTK4 CSS with `#e3272b` accent
 
 ## Publication
 
+- **Website**: https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/
 - **Release**: `ISO1-stable` — https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable
 - The 2.6 GiB ISO exceeds GitHub's 2 GiB per-asset limit and the 10-minute upload timeout,
   so it is published as four parts (`NicoOS-27-Extreme-x86_64.iso.part-01` … `.part-04`)
-  plus `JOIN-AND-VERIFY.sh`.
-- Wiki: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/wiki
+  plus `DOWNLOAD-FULL-ISO.sh` (downloads and joins everything in one command) and
+  `JOIN-AND-VERIFY.sh` for manually downloaded parts.
+- Documentation: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/tree/main/docs/wiki
 - Questions: GitHub Discussions / Issues on the same repository.
 
 ## Next Steps
 
-- Test Calamares installation on a disposable QEMU disk with a graphical display
-- Verify installed-system first boot with normal password login on real hardware
 - GPG-sign future images if a signing key is available

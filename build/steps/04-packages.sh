@@ -95,7 +95,7 @@ log "creazione del pacchetto nicoos-shell $shell_version-$NICOOS_SHELL_PKGREL"
 shell_args=(--name nicoos-shell --version "$shell_version"
     --release "$NICOOS_SHELL_PKGREL" --arch x86_64
     --desc "NicoOS 27 Extreme desktop shell for Hyprland (panel, launcher, control center, notifications)"
-    --url "https://nicoos.dev" --license MIT
+    --url "https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/" --license MIT
     --stage "$STAGE_SHELL" --out "$PKGDIR")
 for dep in "${shell_depends[@]}"; do
     shell_args+=(--depends "$dep")

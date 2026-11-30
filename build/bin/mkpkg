@@ -44,7 +44,7 @@ uso: mkpkg --name N --version V --release R --stage DIR --out DIR
 EOF
 }
 
-name="" version="" release="" desc="" url="https://nicoos.dev"
+name="" version="" release="" desc="" url="https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/"
 license="MIT" arch="x86_64" stage="" out=""
 depends=() optdepends=() provides=()
 
@@ -107,7 +107,7 @@ builddate=${SOURCE_DATE_EPOCH:-$(date +%s)}
     printf 'pkgdesc = %s\n' "$desc"
     printf 'url = %s\n' "$url"
     printf 'builddate = %s\n' "$builddate"
-    printf 'packager = NicoOS Build <build@nicoos.dev>\n'
+    printf 'packager = NicoOS Build <nicoofficial804-cmd@users.noreply.github.com>\n'
     printf 'size = %s\n' "$size"
     printf 'arch = %s\n' "$arch"
     printf 'license = %s\n' "$license"

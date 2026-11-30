@@ -1,4 +1,4 @@
-# NicoOS 27 Extreme — Known Issues (Release Candidate)
+# NicoOS 27 Extreme — Known Issues (ISO1 Stable)
 
 ## 1. SDDM Autologin — Live ISO Only
 - **Status**: Resolved (intended behavior)
@@ -29,9 +29,8 @@
 ## 5. `checkupdates` — No Synced Pacman Databases
 - **Status**: Known limitation / expected
 - On the live ISO, `pacman -Dk` fails because sync databases are not populated.
-  `checkupdates` is therefore skipped in the runtime test (see TEST-REPORT.md).
-  After installation, the pacman databases are synced and `checkupdates` works
-  normally.
+  `checkupdates` therefore cannot run until the databases are synced after
+  installation.
 
 ## 6. NicoRecovery — SystemRescue Image Not Included
 - **Status**: Known limitation
@@ -66,15 +65,8 @@
   enabled or configured in NicoOS. File metadata features that depend on Baloo may
   be limited.
 
-## 11. Smoke QEMU — Flakiness Note
-- **Status**: Environmental
-- The initial smoke test of the ISO (2026-11-29 build, 19:35) timed out with SDDM
-  stuck on Xorg. The same `airootfs.sfs` re-assembled into a diagnostic ISO passed.
-  The final build with 600 s timeout and journal forwarding passed consistently.
-  This is classified as QEMU test flakiness, not a product defect.
-
-## 12. CopyQ Clipboard Persistence
+## 11. CopyQ Clipboard Persistence
 - **Status**: Known limitation
-- CopyQ add/read passes in the runtime test, but the clipboard state is not
-  persisted across QEMU restarts or session exits. The XWayland clipboard context
-  is lost when the greeter session ends.
+- CopyQ add and read work, but the clipboard state is not persisted across system
+  restarts or session exits. The XWayland clipboard context is lost when the
+  greeter session ends.

@@ -15,6 +15,7 @@ desktop, the NicoOS shell and 20 integrated applications. Installation is fully 
 
 ## Links
 
+- **Website**: https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/
 - **Release**: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable
 - **Questions**: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions
 - **Issues**: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/issues
@@ -23,4 +24,4 @@ desktop, the NicoOS shell and 20 integrated applications. Installation is fully 
 ## Current version
 
 **ISO1 Stable** — SHA-256
-`0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`
+`586da394eb720684fbf8b06020dd9b04a1d5a0a2ef540eb0d7f5be1c05c5196c`

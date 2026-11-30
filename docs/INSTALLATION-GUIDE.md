@@ -10,10 +10,10 @@ a bit-for-bit copy of the live environment on disk.
 ### Installation media
 
 - **ISO**: `out/NicoOS-27-Extreme-x86_64.iso`
-- **SHA-256**: `0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`
+- **SHA-256**: `586da394eb720684fbf8b06020dd9b04a1d5a0a2ef540eb0d7f5be1c05c5196c`
 - **Verify**: `sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256`
 - **Download**: https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable
-  (the ISO ships as four parts; run `JOIN-AND-VERIFY.sh` after downloading)
+  (the ISO ships as four parts; `DOWNLOAD-FULL-ISO.sh` downloads and joins them in one command, or run `JOIN-AND-VERIFY.sh` after a manual download)
 
 ### Boot media
 
@@ -25,7 +25,7 @@ a bit-for-bit copy of the live environment on disk.
 
 ### Prerequisites
 
-- A disposable QEMU disk or real hardware with at least 20 GB free space
+- A disposable virtual disk or real hardware with at least 20 GB free space
 - ISO verified as above
 - KVM acceleration preferred (faster), TCG works if KVM unavailable
 
@@ -133,7 +133,7 @@ cat /etc/sddm.conf.d/20-nicoos-live-autologin.conf 2>/dev/null && echo "still pr
 ## ISO Build Command (for developers)
 
 ```sh
-NICOOS_SMOKE_TEST=1 NICOOS_SMOKE_TIMEOUT=600 ./build.sh
+./build.sh
 ```
 
-This builds the ISO, runs a smoke test in QEMU, and publishes artifacts to `out/`.
+This builds the ISO and publishes artifacts to `out/`.

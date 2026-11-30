@@ -5,7 +5,7 @@
 
 iso_name="NicoOS-27-Extreme"
 iso_label="NICOOS_27"
-iso_publisher="NicoOS <https://nicoos.dev>"
+iso_publisher="NicoOS <https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/>"
 iso_application="NicoOS 27 Extreme — desktop live e installer"
 iso_version="27"
 install_dir="arch"

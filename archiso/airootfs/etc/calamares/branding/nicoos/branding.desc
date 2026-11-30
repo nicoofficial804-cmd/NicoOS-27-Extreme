@@ -21,10 +21,10 @@ strings:
     versionedName:       "NicoOS 27 Extreme"
     shortVersionedName:  "NicoOS 27"
     bootloaderEntryName: "NicoOS"
-    productUrl:          "https://nicoos.dev/"
-    supportUrl:          "https://nicoos.dev/support"
-    knownIssuesUrl:      "https://nicoos.dev/issues"
-    releaseNotesUrl:     "https://nicoos.dev/releases/27"
+    productUrl:          "https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/"
+    supportUrl:          "https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions"
+    knownIssuesUrl:      "https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/known-issues.html"
+    releaseNotesUrl:     "https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/release-notes.html"
     donateUrl:           ""
 
 images:

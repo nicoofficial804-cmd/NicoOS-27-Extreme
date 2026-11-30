@@ -98,7 +98,7 @@ DEPS
 args=(--name nicoos-integration --version "$INTEGRATION_VERSION"
     --release "$INTEGRATION_PKGREL" --arch any
     --desc "NicoOS 27 Extreme application integration layer (branding, wrappers, API, desktop defaults)"
-    --url "https://nicoos.dev" --license MIT
+    --url "https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/" --license MIT
     --stage "$STAGE" --out "$PKGDIR")
 for dep in "${app_depends[@]}"; do
     args+=(--depends "$dep")

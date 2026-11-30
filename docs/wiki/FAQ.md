@@ -14,10 +14,11 @@ always asks for credentials.
 
 User `nicoos`, password `nicoos`. They work on the serial console and for `sudo`.
 
-### Why are there two download files?
+### Why is the ISO split into parts?
 
 The ISO is 2.6 GiB and GitHub limits each release asset to 2 GiB. Download all four
-parts, then run `JOIN-AND-VERIFY.sh` and check the SHA-256.
+parts, then run `DOWNLOAD-FULL-ISO.sh` (or `JOIN-AND-VERIFY.sh`) and check the SHA-256.
+`DOWNLOAD-FULL-ISO.sh` fetches the parts for you and produces the complete `.iso`.
 
 ### Which package manager should I use?
 

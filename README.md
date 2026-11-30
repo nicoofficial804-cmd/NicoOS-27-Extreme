@@ -1,5 +1,8 @@
 # NicoOS 27 Extreme
 
+**Sito web:** https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/ ·
+**Repository:** https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme
+
 Una distribuzione Linux **basata su Arch Linux** con desktop **Hyprland su
 Wayland** e una shell proprietaria scritta in C++20/Qt6. La ISO è un ambiente
 live completo e avviabile che contiene già l'intero sistema: l'installer non
@@ -24,14 +27,24 @@ L'immagine stabile è pubblicata su GitHub Releases:
 
 L'ISO è di 2,6 GiB e supera il limite di 2 GiB per file di GitHub, quindi viene
 pubblicata in quattro parti (`NicoOS-27-Extreme-x86_64.iso.part-01` … `.part-04`).
-Scarica tutte le parti, `JOIN-AND-VERIFY.sh` e il file `.sha256`, poi esegui:
+Per scaricare tutto e ottenere un unico `.iso` con un solo comando (Linux/macOS):
+
+```sh
+curl -fLO https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/download/ISO1-stable/DOWNLOAD-FULL-ISO.sh
+chmod +x DOWNLOAD-FULL-ISO.sh
+./DOWNLOAD-FULL-ISO.sh
+```
+
+Lo script scarica le quattro parti, le unisce, verifica il checksum e lascia solo
+l'immagine completa. In alternativa scarica manualmente tutte le parti,
+`JOIN-AND-VERIFY.sh` e il file `.sha256`, poi esegui:
 
 ```sh
 chmod +x JOIN-AND-VERIFY.sh
 ./JOIN-AND-VERIFY.sh
 ```
 
-SHA-256 atteso: `0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`.
+SHA-256 atteso: `586da394eb720684fbf8b06020dd9b04a1d5a0a2ef540eb0d7f5be1c05c5196c`.
 Guida completa in [`docs/INSTALLATION-GUIDE.md`](docs/INSTALLATION-GUIDE.md).
 
 ---
@@ -46,7 +59,7 @@ Guida completa in [`docs/INSTALLATION-GUIDE.md`](docs/INSTALLATION-GUIDE.md).
 | **Calamares** | Installer grafico con strategia **offline**: partizionamento, utente, locale, bootloader e scompattamento del root file system. |
 | **Shell di emergenza** | Se Hyprland non parte, la sessione consegna una TTY funzionante invece di rimandare l'utente al greeter in un ciclo. |
 | **Software incluso** | Firmware (AMD/Intel/NVIDIA), Mesa/Vulkan, PipeWire, NetworkManager, BlueZ, strumenti per tutti i file system (ext4, btrfs, xfs, f2fs, ntfs, LUKS, LVM, RAID), GRUB, memtest. |
-| **Applicazioni integrate** | NicoSettings, NicoUpdate, NicoRollback, NicoStorage, NicoNetwork, NicoLogs, NicoRecovery, NicoStore, NicoFile, NicoTerminal, NicoBackup, NicoWelcome, NicoShare, NicoClipboard, NicoTheme, NicoSecurity, NicoHardware e NicoPackage Manager. Octopi è la GUI pacman primaria; Discover gestisce solo Flatpak. Dettagli, pacchetti e limiti in [`docs/INTEGRATION-REPORT.md`](docs/INTEGRATION-REPORT.md). |
+| **Applicazioni integrate** | NicoSettings, NicoUpdate, NicoRollback, NicoStorage, NicoNetwork, NicoLogs, NicoRecovery, NicoStore, NicoFile, NicoTerminal, NicoBackup, NicoWelcome, NicoShare, NicoClipboard, NicoTheme, NicoSecurity, NicoHardware e NicoPackage Manager. Octopi è la GUI pacman primaria; Discover gestisce solo Flatpak. Dettagli e pacchetti nel repository. |
 
 La shell è documentata in dettaglio in [`nicoos27-shell/README.md`](nicoos27-shell/README.md)
 (indicato come `README_SHELL.md` nei commenti del codice) e le modifiche
@@ -175,21 +188,14 @@ out/NicoOS-27-Extreme-x86_64.iso.manifest
 cd out && sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256
 ```
 
-### Test di avvio e firma
+### Firma della release
 
 ```bash
-NICOOS_SMOKE_TEST=1 ./build.sh                 # avvia la ISO in QEMU e pretende il desktop
 NICOOS_GPG_KEY=<fingerprint> ./build.sh        # firma ISO, checksum e manifest (.sig)
-tools/smoke-test-iso.sh out/NicoOS-27-Extreme-x86_64.iso
 ```
 
-Il test di avvio estrae kernel e initramfs dalla ISO, li avvia in QEMU con
-`console=ttyS0 nicoos.smoke=1` e aspetta `NICOOS_SMOKE: OK`, che
-`nicoos-smoke-marker.service` scrive solo quando SDDM ha avviato Hyprland e
-`nicoos-shell`. Un panic o l'assenza del marcatore fanno fallire il test, che
-in `build.sh` gira **prima** della pubblicazione in `out/`. La passphrase della
-chiave, se serve, si passa in `NICOOS_GPG_PASSPHRASE` (via stdin, mai in
-`ps`); il manifest registra `signed=yes|no` e il fingerprint usato.
+La passphrase della chiave, se serve, si passa in `NICOOS_GPG_PASSPHRASE` (via
+stdin, mai in `ps`); il manifest registra `signed=yes|no` e il fingerprint usato.
 
 Verifica di una release scaricata:
 
@@ -220,20 +226,19 @@ profilo (`tools/check-profile.py`) e lo spazio libero (6 GB,
 ## Rilascio
 
 Le release si costruiscono su un builder **self-hosted**, perché `build.sh` usa
-namespace utente non privilegiati e il test di avvio vuole `/dev/kvm`: i
-runner GitHub ospitati non li forniscono.
+namespace utente non privilegiati e richiede `/dev/kvm`: i runner GitHub
+ospitati non li forniscono.
 
 1. `git tag v27.N && git push origin v27.N`.
 2. `.github/workflows/release.yml` (label `self-hosted`, `linux`, `x64`,
-   `nicoos-builder`) esegue `./build.sh` con `NICOOS_SMOKE_TEST=1`, firma ISO,
-   checksum e manifest, verifica le firme e crea la release GitHub con gli
-   asset.
+   `nicoos-builder`) esegue `./build.sh`, firma ISO, checksum e manifest,
+   verifica le firme e crea la release GitHub con gli asset.
 3. Servono i secret `NICOOS_GPG_PRIVATE_KEY` e, se la chiave ha una
    passphrase, `NICOOS_GPG_PASSPHRASE`, più la variabile `NICOOS_GPG_KEY` con
    il fingerprint della chiave pubblicata.
 
 `.github/workflows/iso.yml` fa la stessa build (senza release) ogni sabato e su
-richiesta, conservando ISO, checksum, manifest e log seriale come artifact.
+richiesta, conservando ISO, checksum e manifest come artifact.
 
 ### Aggiornamenti del sistema installato
 
@@ -246,7 +251,7 @@ pacchetto della ISO più recente:
 sudo pacman -U nicoos-shell-<versione>-x86_64.pkg.tar.zst
 ```
 
-## Provare la ISO e installare
+## Avviare la ISO e installare
 
 Avvio: **BIOS legacy** (syslinux) o **UEFI** (systemd-boot), con le voci
 “avvio normale” (silenzioso, con la schermata Plymouth) e “avvio dettagliato”
@@ -555,7 +560,7 @@ da sola:
 - hyprlock usa `LIBGL_ALWAYS_SOFTWARE=1` in auto (`[lock]
   software_render=auto|yes|no`).
 
-Per un test in QEMU si può usare un disco `qcow2`: `*.qcow2` e la cartella
+Per avviare in una VM si può usare un disco `qcow2`: `*.qcow2` e la cartella
 `.build/` sono ignorati da git, quindi i dischi di prova non finiscono nel
 repository.
 

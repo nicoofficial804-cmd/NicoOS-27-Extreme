@@ -6,7 +6,7 @@ Copyright=(c) 2026 NicoOS
 License=MIT
 Type=sddm-theme
 Version=1.0
-Website=https://nicoos.dev
+Website=https://nicoofficial804-cmd.github.io/NicoOS-27-Extreme/
 ConfigFile=theme.conf
 # Il binario del greeter che SDDM deve eseguire per questo tema. Il valore
 # predefinito di SDDM è 5 (sddm/sddm/src/common/ThemeMetadata.cpp), cioè

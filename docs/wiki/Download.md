@@ -12,9 +12,21 @@ parts. Download **all four** parts plus the joiner and checksum.
 | `NicoOS-27-Extreme-x86_64.iso.part-02` | 700 MiB |
 | `NicoOS-27-Extreme-x86_64.iso.part-03` | 700 MiB |
 | `NicoOS-27-Extreme-x86_64.iso.part-04` | 567 MiB |
-| `JOIN-AND-VERIFY.sh` | 526 B |
+| `DOWNLOAD-FULL-ISO.sh` | 2.1 KiB |
+| `JOIN-AND-VERIFY.sh` | 869 B |
 | `NicoOS-27-Extreme-x86_64.iso.sha256` | 95 B |
 | `NicoOS-27-Extreme-x86_64.iso.manifest` | 389 B |
+
+## One-command full ISO
+
+On Linux or macOS, this downloads all four parts, joins them, verifies the
+SHA-256 and removes the parts:
+
+```sh
+curl -fLO https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/download/ISO1-stable/DOWNLOAD-FULL-ISO.sh
+chmod +x DOWNLOAD-FULL-ISO.sh
+./DOWNLOAD-FULL-ISO.sh
+```
 
 ## Join and verify
 
@@ -40,7 +52,7 @@ certutil -hashfile NicoOS-27-Extreme-x86_64.iso SHA256
 ```
 
 Expected SHA-256:
-`0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee`
+`586da394eb720684fbf8b06020dd9b04a1d5a0a2ef540eb0d7f5be1c05c5196c`
 
 ## Write to USB
 
