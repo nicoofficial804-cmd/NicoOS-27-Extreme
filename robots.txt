@@ -1,0 +1,5 @@
+# NicoOS 27 Extreme — official site
+# No sitemap is declared because the site does not have a confirmed domain yet.
+# Add "Sitemap: https://<domain>/sitemap.xml" once the domain is known.
+User-agent: *
+Allow: /

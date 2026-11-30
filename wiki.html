@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki &amp; Q&amp;A — NicoOS 27 Extreme</title>
+<meta name="description" content="NicoOS 27 Extreme documentation: install, download, FAQ, troubleshooting and where to ask questions.">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NicoOS 27 Extreme">
+<meta property="og:title" content="Documentation &amp; questions — NicoOS 27 Extreme">
+<meta property="og:description" content="NicoOS 27 Extreme documentation: install, download, FAQ, troubleshooting and where to ask questions.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">N27</span><span>NicoOS 27<small>Extreme</small></span></a>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="installation.html">Install</a>
+      <a href="release-notes.html">Release notes</a>
+      <a href="known-issues.html">Known issues</a>
+      <a href="wiki.html" aria-current="page">Wiki</a>
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Community</span>
+    <h1>Documentation &amp; questions</h1>
+    <p class="sub">The canonical documentation lives in <code>docs/wiki</code> in the repository: installation notes, FAQ, troubleshooting and contribution rules. The GitHub wiki is enabled; questions are welcome in Discussions.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/tree/main/docs/wiki" target="_blank" rel="noopener noreferrer">Read the documentation <span aria-hidden="true">↗</span></a>
+      <a class="btn ghost" href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions" target="_blank" rel="noopener noreferrer">Ask a question <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Documentation pages</h2>
+      <div class="grid cols-3">
+        <div class="card"><h3><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/blob/main/docs/wiki/Home.md" target="_blank" rel="noopener noreferrer">Home</a></h3><p>Start here: what NicoOS is, where to download it and how the pages are organised.</p></div>
+        <div class="card"><h3><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/blob/main/docs/wiki/Download.md" target="_blank" rel="noopener noreferrer">Download</a></h3><p>Release assets, joining the four ISO parts, SHA-256 verification and USB writing.</p></div>
+        <div class="card"><h3><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/blob/main/docs/wiki/Installation.md" target="_blank" rel="noopener noreferrer">Installation</a></h3><p>Calamares walkthrough, partitioning, first boot and post-install behaviour.</p></div>
+        <div class="card"><h3><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/blob/main/docs/wiki/FAQ.md" target="_blank" rel="noopener noreferrer">FAQ</a></h3><p>Autologin, default credentials, package management, Flatpak, recovery and more.</p></div>
+        <div class="card"><h3><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/blob/main/docs/wiki/Troubleshooting.md" target="_blank" rel="noopener noreferrer">Troubleshooting</a></h3><p>Session, GPU, network, installer and package-manager issues with fixes.</p></div>
+        <div class="card"><h3><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/blob/main/docs/wiki/Contributing.md" target="_blank" rel="noopener noreferrer">Contributing</a></h3><p>How to propose documentation changes and report defects.</p></div>
+      </div>
+      <div class="notice mt-18">The GitHub wiki is enabled but has no published first page yet. Until it is created, the repository pages above are the current source.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Quick answers</h2>
+      <table>
+        <caption class="sr-only">Quick answers</caption>
+        <tbody>
+          <tr><th scope="row">Does the live ISO ask for a password?</th><td>No. SDDM autologins <code>nicoos</code>; <code>Relogin=true</code> repeats the login after logout.</td></tr>
+          <tr><th scope="row">Does the installed system autologin?</th><td>No. The live-only config is removed during installation.</td></tr>
+          <tr><th scope="row">Live credentials</th><td>User <code>nicoos</code>, password <code>nicoos</code> for the serial console and sudo.</td></tr>
+          <tr><th scope="row">Why four download files?</th><td>The ISO is 2.6 GiB and GitHub limits each release asset to 2 GiB. Join all parts, then verify SHA-256.</td></tr>
+          <tr><th scope="row">Which package manager?</th><td>Octopi for native packages; Discover for Flatpak only.</td></tr>
+          <tr><th scope="row">Minimum disk</th><td>20 GB free; the installer erases the selected disk.</td></tr>
+          <tr><th scope="row">How do I ask a question?</th><td>Open GitHub Discussions, or an issue if it is a reproducible defect.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Ask, answer, improve</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Everyone can ask</h3>
+          <p>GitHub Discussions is open to any account. Use the Q&amp;A category for support questions and the Ideas category for suggestions.</p>
+          <p class="mt-12"><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions" target="_blank" rel="noopener noreferrer">Go to Discussions <span aria-hidden="true">↗</span></a></p>
+        </div>
+        <div class="card">
+          <h3>Everyone can contribute</h3>
+          <p>Wiki editing on GitHub is limited to repository collaborators. To add or correct a page, open an issue with the proposed text or submit a pull request against the docs.</p>
+          <p class="mt-12"><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/issues" target="_blank" rel="noopener noreferrer">Propose a change <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </div>
+      <div class="notice mt-18">
+        When reporting a problem, include the ISO version (<strong>ISO1 Stable</strong>), the SHA-256, your hardware or VM setup, and the exact steps to reproduce.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NicoOS 27 Extreme — ISO1 Stable · GPL-3.0</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">Repository</a> ·
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Release</a> ·
+      <a href="wiki.html">Wiki</a> ·
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

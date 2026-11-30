@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release notes — NicoOS 27 Extreme ISO1 Stable</title>
+<meta name="description" content="NicoOS 27 Extreme ISO1 Stable release notes: autologin behaviour, build information and key changes.">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NicoOS 27 Extreme">
+<meta property="og:title" content="Release notes — NicoOS 27 Extreme ISO1 Stable">
+<meta property="og:description" content="NicoOS 27 Extreme ISO1 Stable release notes: autologin behaviour, build information and key changes.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">N27</span><span>NicoOS 27<small>Extreme</small></span></a>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="installation.html">Install</a>
+      <a href="release-notes.html" aria-current="page">Release notes</a>
+      <a href="known-issues.html">Known issues</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">ISO1-stable · 30 November 2026</span>
+    <h1>Release notes</h1>
+    <p class="sub">First stable publication of NicoOS 27 Extreme, built from the Archiso / Calamares / offline-unpack architecture.</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Highlights</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="tag">Autologin</div>
+          <h3>Live ISO: always automatic</h3>
+          <p><code>Relogin=true</code> in the live SDDM drop-in logs in <code>nicoos</code> without a password on first boot, and again immediately after any logout or session exit.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Installed</div>
+          <h3>Normal password login</h3>
+          <p>Calamares removes the live autologin file on the target, so installed systems always ask for credentials.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Reliability</div>
+          <h3>Session hardening</h3>
+          <p>The session waits for <code>udevadm settle</code>, adds a 2 s delay and retries once before handing over to the emergency console.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Desktop</div>
+          <h3>Complete KDE/Qt runtime</h3>
+          <p><code>qqc2-desktop-style</code> supplies the <code>org.kde.desktop</code> QML module, so Discover and other Qt apps start correctly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Build information</h2>
+      <table>
+        <caption class="sr-only">Build information</caption>
+        <tbody>
+          <tr><th scope="row">Distribution</th><td>NicoOS 27 Extreme</td></tr>
+          <tr><th scope="row">Version</th><td>27 (ISO1 Stable)</td></tr>
+          <tr><th scope="row">Architecture</th><td>x86_64</td></tr>
+          <tr><th scope="row">ISO size</th><td>2,796,453,888 bytes (2.6 GiB)</td></tr>
+          <tr><th scope="row">SHA-256</th><td><code>0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee</code></td></tr>
+          <tr><th scope="row">Kernel</th><td>vmlinuz-linux / initramfs-linux.img</td></tr>
+          <tr><th scope="row">Root filesystem</th><td>SquashFS (<code>airootfs.sfs</code>)</td></tr>
+          <tr><th scope="row">Calamares</th><td>3.4.2-2</td></tr>
+          <tr><th scope="row">archiso</th><td>92-1</td></tr>
+          <tr><th scope="row">NicoOS shell</th><td>1.0.0</td></tr>
+          <tr><th scope="row">GPG signed</th><td>No (no signing key configured)</td></tr>
+          <tr><th scope="row">Build command</th><td><code>./build.sh</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Changes since the previous candidate</h2>
+      <table>
+        <caption class="sr-only">Changes since the previous candidate</caption>
+        <thead><tr><th scope="col">Area</th><th scope="col">Change</th></tr></thead>
+        <tbody>
+          <tr><td>SDDM autologin</td><td><code>Relogin=false</code> → <code>Relogin=true</code> (live ISO only)</td></tr>
+          <tr><td>Session startup</td><td>Always uses <code>start-hyprland</code>, with udev settle, 2 s delay and one retry</td></tr>
+          <tr><td>KDE Discover</td><td>Added <code>qqc2-desktop-style</code> for the <code>org.kde.desktop</code> QML module</td></tr>
+          <tr><td>Notifications</td><td>Fixed D-Bus interface export and <code>GetServerInformation</code> signature</td></tr>
+          <tr><td>Appearance API</td><td>Fixed <code>accent_color=#e3272b</code> parsing (no truncation at <code>#</code>)</td></tr>
+          <tr><td>NicoSettings</td><td>Presents <code>XDG_CURRENT_DESKTOP=GNOME</code> to GNOME Control Center on Hyprland</td></tr>
+          <tr><td>NicoRollback</td><td>Zenity informational fallback on erofs/squashfs/overlay live media</td></tr>
+          <tr><td>PolicyKit</td><td><code>hyprpolkitagent.service</code> started with the session</td></tr>
+          <tr><td>Calamares target</td><td>Live-only configs removed; installed system keeps normal login</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Publication</h2>
+      <p class="sub">The image is split into four release assets: it exceeds GitHub's 2 GiB limit, and each part is sized to finish inside the upload timeout.</p>
+      <div class="notice">
+        Release: <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">ISO1-stable</a> ·
+        Documentation: <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/tree/main/docs/wiki" target="_blank" rel="noopener noreferrer">docs/wiki</a> ·
+        Source: <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">repository</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NicoOS 27 Extreme — ISO1 Stable · GPL-3.0</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">Repository</a> ·
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Release</a> ·
+      <a href="wiki.html">Wiki</a> ·
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

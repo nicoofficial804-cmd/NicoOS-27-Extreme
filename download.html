@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download — NicoOS 27 Extreme ISO1 Stable</title>
+<meta name="description" content="Download NicoOS 27 Extreme ISO1 Stable from GitHub Releases, join the four ISO parts, verify SHA-256 and write the image to USB.">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NicoOS 27 Extreme">
+<meta property="og:title" content="Download — NicoOS 27 Extreme ISO1 Stable">
+<meta property="og:description" content="Download NicoOS 27 Extreme ISO1 Stable from GitHub Releases, join the four ISO parts, verify SHA-256 and write the image to USB.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">N27</span><span>NicoOS 27<small>Extreme</small></span></a>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html" aria-current="page">Download</a>
+      <a href="installation.html">Install</a>
+      <a href="release-notes.html">Release notes</a>
+      <a href="known-issues.html">Known issues</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">ISO1-stable</span>
+    <h1>Download</h1>
+    <p class="sub">The image is hosted on GitHub Releases. The ISO is 2.6 GiB, above GitHub's 2 GiB per-file limit, so it is split into four parts. Download all parts plus the joiner, then reassemble.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Open the release <span aria-hidden="true">↗</span></a>
+      <a class="btn ghost" href="#verify">Verify the checksum</a>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Release assets</h2>
+      <table>
+        <caption class="sr-only">Release assets for ISO1 Stable</caption>
+        <thead><tr><th scope="col">Asset</th><th scope="col">Size</th><th scope="col">Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-01</code></td><td>700 MiB</td><td>ISO segment 1 of 4</td></tr>
+          <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-02</code></td><td>700 MiB</td><td>ISO segment 2 of 4</td></tr>
+          <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-03</code></td><td>700 MiB</td><td>ISO segment 3 of 4</td></tr>
+          <tr><td><code>NicoOS-27-Extreme-x86_64.iso.part-04</code></td><td>567 MiB</td><td>ISO segment 4 of 4</td></tr>
+          <tr><td><code>JOIN-AND-VERIFY.sh</code></td><td>~1 KiB</td><td>Joins the parts and checks SHA-256</td></tr>
+          <tr><td><code>NicoOS-27-Extreme-x86_64.iso.sha256</code></td><td>95 B</td><td>Expected SHA-256 of the ISO</td></tr>
+          <tr><td><code>NicoOS-27-Extreme-x86_64.iso.manifest</code></td><td>389 B</td><td>Build metadata</td></tr>
+        </tbody>
+      </table>
+      <div class="notice warn">
+        Do not flash a part file. Join all four parts first, verify the checksum, then write the resulting <code>.iso</code> to USB.
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="join">
+    <div class="wrap">
+      <h2>Join the parts</h2>
+      <p class="sub">Put all downloaded files in the same folder.</p>
+
+      <h3>Linux</h3>
+<pre tabindex="0"><code>chmod +x JOIN-AND-VERIFY.sh
+./JOIN-AND-VERIFY.sh
+
+# or manually:
+cat NicoOS-27-Extreme-x86_64.iso.part-* &gt; NicoOS-27-Extreme-x86_64.iso
+sha256sum -c NicoOS-27-Extreme-x86_64.iso.sha256</code></pre>
+
+      <h3>macOS</h3>
+<pre tabindex="0"><code>chmod +x JOIN-AND-VERIFY.sh
+./JOIN-AND-VERIFY.sh
+
+# or manually:
+cat NicoOS-27-Extreme-x86_64.iso.part-* &gt; NicoOS-27-Extreme-x86_64.iso
+shasum -a 256 NicoOS-27-Extreme-x86_64.iso
+# compare the output with the SHA-256 shown on this page</code></pre>
+
+      <h3>Windows (Command Prompt)</h3>
+<pre tabindex="0"><code>copy /b NicoOS-27-Extreme-x86_64.iso.part-01 + NicoOS-27-Extreme-x86_64.iso.part-02 + NicoOS-27-Extreme-x86_64.iso.part-03 + NicoOS-27-Extreme-x86_64.iso.part-04 NicoOS-27-Extreme-x86_64.iso
+certutil -hashfile NicoOS-27-Extreme-x86_64.iso SHA256</code></pre>
+
+      <h3>Windows (PowerShell 7+)</h3>
+<pre tabindex="0"><code>Get-Content -AsByteStream .\NicoOS-27-Extreme-x86_64.iso.part-01, `
+  .\NicoOS-27-Extreme-x86_64.iso.part-02, `
+  .\NicoOS-27-Extreme-x86_64.iso.part-03, `
+  .\NicoOS-27-Extreme-x86_64.iso.part-04 | `
+  Set-Content -AsByteStream .\NicoOS-27-Extreme-x86_64.iso
+Get-FileHash .\NicoOS-27-Extreme-x86_64.iso -Algorithm SHA256</code></pre>
+    </div>
+  </section>
+
+  <section class="block" id="verify">
+    <div class="wrap">
+      <h2>Verify the checksum</h2>
+      <p class="sub">The joined ISO must match this SHA-256 exactly.</p>
+<pre tabindex="0" class="hash"><code>0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee</code></pre>
+      <table>
+        <caption class="sr-only">Checksum commands by platform</caption>
+        <thead><tr><th scope="col">Platform</th><th scope="col">Command</th></tr></thead>
+        <tbody>
+          <tr><td>Linux</td><td><code>sha256sum NicoOS-27-Extreme-x86_64.iso</code></td></tr>
+          <tr><td>macOS</td><td><code>shasum -a 256 NicoOS-27-Extreme-x86_64.iso</code></td></tr>
+          <tr><td>Windows</td><td><code>certutil -hashfile NicoOS-27-Extreme-x86_64.iso SHA256</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Write to USB</h2>
+      <p class="sub">Use a USB drive of at least 4 GB. Writing erases the whole device — check the device name twice.</p>
+<pre tabindex="0"><code># Linux: replace /dev/sdX with your USB device (lsblk to find it)
+sudo dd if=NicoOS-27-Extreme-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
+      <p class="sub mt-14">On Windows use <a href="https://rufus.ie" target="_blank" rel="noopener noreferrer">Rufus</a> or <a href="https://etcher.balena.io" target="_blank" rel="noopener noreferrer">balenaEtcher</a> in DD mode. On macOS use <code>dd</code> with <code>/dev/rdiskN</code>.</p>
+      <div class="grid cols-3">
+        <div class="card"><h3>UEFI</h3><p>systemd-boot on a GPT disk with a FAT32 EFI system partition.</p></div>
+        <div class="card"><h3>BIOS / Legacy</h3><p>SYSLINUX on an MBR disk with an ext4 boot partition.</p></div>
+        <div class="card"><h3>Requirements</h3><p>x86_64 CPU, 4 GB RAM for the live session, 20 GB free disk for installation.</p></div>
+      </div>
+      <p class="mt-26"><a class="btn primary" href="installation.html">Continue to installation <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NicoOS 27 Extreme — ISO1 Stable · GPL-3.0</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">Repository</a> ·
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Release</a> ·
+      <a href="wiki.html">Wiki</a> ·
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation — NicoOS 27 Extreme</title>
+<meta name="description" content="Install NicoOS 27 Extreme with Calamares: partitioning, user setup, first boot and post-install behaviour.">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NicoOS 27 Extreme">
+<meta property="og:title" content="Installation — NicoOS 27 Extreme">
+<meta property="og:description" content="Install NicoOS 27 Extreme with Calamares: partitioning, user setup, first boot and post-install behaviour.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">N27</span><span>NicoOS 27<small>Extreme</small></span></a>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="installation.html" aria-current="page">Install</a>
+      <a href="release-notes.html">Release notes</a>
+      <a href="known-issues.html">Known issues</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Offline install</span>
+    <h1>Installation guide</h1>
+    <p class="sub">The ISO contains the full root filesystem. Calamares copies it to disk, so no packages are downloaded during installation.</p>
+    <div class="toc">
+      <a href="#prereq">Prerequisites</a>
+      <a href="#steps">Steps</a>
+      <a href="#post">Post-install</a>
+      <a href="#trouble">Troubleshooting</a>
+      <a href="#verify">Verify</a>
+    </div>
+  </div>
+
+  <section class="block" id="prereq">
+    <div class="wrap">
+      <h2>Prerequisites</h2>
+      <div class="notice warn">Installation erases the disk you select. Back up your data before you start, and confirm the target device in Calamares.</div>
+      <div class="grid cols-3">
+        <div class="card"><h3>Media</h3><p>The joined and verified ISO from the <a href="download.html">download page</a>.</p></div>
+        <div class="card"><h3>Disk</h3><p>At least 20 GB free. Installation erases the target disk.</p></div>
+        <div class="card"><h3>Firmware</h3><p>UEFI (GPT + FAT32 ESP) or BIOS/Legacy (MBR).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="steps">
+    <div class="wrap">
+      <h2>Installation steps</h2>
+      <p class="sub">The live session logs in automatically as <code>nicoos</code>. The account password <code>nicoos</code> is used for <code>sudo</code> and the serial console. This autologin exists only on the live image.</p>
+      <table>
+        <caption class="sr-only">Installation steps in Calamares</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Step</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Boot the ISO</td><td>Select UEFI or BIOS boot in the firmware menu.</td></tr>
+          <tr><td>2</td><td>Start Calamares</td><td>Launch <em>Installa NicoOS 27 Extreme</em> from the desktop or app launcher.</td></tr>
+          <tr><td>3</td><td>Welcome &amp; locale</td><td>Choose language, timezone and keyboard (defaults: Italian, it / pc105).</td></tr>
+          <tr><td>4</td><td>Partitioning</td><td>Choose <em>Erase disk</em>, <em>Install alongside</em> or <em>Manual</em>. Nothing is written without explicit confirmation. Default layout: 512 MiB FAT32 ESP at <code>/boot</code>, remainder ext4 at <code>/</code>.</td></tr>
+          <tr><td>5</td><td>User</td><td>Username, full name and password. Minimum password length is 8 characters; a numeric PIN of 8+ digits is accepted.</td></tr>
+          <tr><td>6</td><td>Summary</td><td>Review the plan, then start the install.</td></tr>
+          <tr><td>7</td><td>Unpack</td><td>The live squashfs is copied to the target disk.</td></tr>
+          <tr><td>8</td><td>Cleanup</td><td>Live-only configuration (including autologin) is removed on the target.</td></tr>
+          <tr><td>9</td><td>Bootloader</td><td>GRUB is configured for the selected firmware.</td></tr>
+          <tr><td>10</td><td>Reboot</td><td>Remove the USB and boot the installed system.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="post">
+    <div class="wrap">
+      <h2>After installation</h2>
+      <div class="notice ok"><strong>The installed system does not autologin.</strong> SDDM shows a normal password prompt; the live autologin file is removed by <code>nicoos-target-prepare</code>.</div>
+      <table>
+        <caption class="sr-only">Behaviour after installation</caption>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Installed behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Login</td><td>SDDM password prompt, no autologin</td></tr>
+          <tr><td>Desktop</td><td>Hyprland + NicoOS shell, same as live</td></tr>
+          <tr><td>Apps</td><td>All 20 launcher entries available</td></tr>
+          <tr><td>Updates</td><td><code>nicoos-update-check</code> timer at 09:00, 15:00, 21:00</td></tr>
+          <tr><td>Native packages</td><td>Octopi (only graphical pacman frontend)</td></tr>
+          <tr><td>Flatpak</td><td>KDE Discover, Flathub remote</td></tr>
+          <tr><td>Cockpit</td><td>Loopback only, <code>https://127.0.0.1:9090/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="trouble">
+    <div class="wrap">
+      <h2>Troubleshooting</h2>
+      <table>
+        <caption class="sr-only">Common installation problems</caption>
+        <thead><tr><th scope="col">Symptom</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><td>SDDM asks for a password on the live ISO</td><td>Live config not applied</td><td>Check <code>/etc/sddm.conf.d/20-nicoos-live-autologin.conf</code> contains <code>Relogin=true</code></td></tr>
+          <tr><td>Hyprland does not start</td><td>GPU not initialised</td><td>The session waits for udev, then retries once; use the emergency console if it still fails</td></tr>
+          <tr><td>Calamares cannot partition</td><td>Disk too small or wrong partition table</td><td>At least 20 GB; GPT for UEFI, MBR for BIOS</td></tr>
+          <tr><td>Octopi cannot sync</td><td>No network</td><td>Connect with NicoNetwork / nm-connection-editor first</td></tr>
+          <tr><td>Discover shows no remote</td><td>Flathub missing</td><td><code>flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo</code></td></tr>
+          <tr><td><code>checkupdates</code> says no database</td><td>Live ISO</td><td>Expected; it works after installation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="verify">
+    <div class="wrap">
+      <h2>Verify the installed system</h2>
+<pre tabindex="0"><code>systemctl status sddm          # greeter running, password login
+pgrep -x Hyprland              # compositor active after login
+pacman -Q nicoos-integration octopi
+[ -f /etc/sddm.conf.d/20-nicoos-live-autologin.conf ] \
+  &amp;&amp; echo "unexpected: autologin present" \
+  || echo "autologin removed (expected)"</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NicoOS 27 Extreme — ISO1 Stable · GPL-3.0</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">Repository</a> ·
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Release</a> ·
+      <a href="wiki.html">Wiki</a> ·
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NicoOS 27 Extreme — ISO1 Stable</title>
+<meta name="description" content="NicoOS 27 Extreme is an Arch Linux system with the Hyprland desktop, a custom shell and 20 preinstalled apps. ISO1 Stable installs offline from one image.">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NicoOS 27 Extreme">
+<meta property="og:title" content="NicoOS 27 Extreme — ISO1 Stable">
+<meta property="og:description" content="NicoOS 27 Extreme is an Arch Linux system with the Hyprland desktop, a custom shell and 20 preinstalled apps. ISO1 Stable installs offline from one image.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="mark">N27</span>
+      <span>NicoOS 27<small>Extreme</small></span>
+    </a>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="installation.html">Install</a>
+      <a href="release-notes.html">Release notes</a>
+      <a href="known-issues.html">Known issues</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <span class="eyebrow">ISO1 Stable — published</span>
+    <h1>NicoOS <span>27 Extreme</span></h1>
+    <p class="lead">
+      NicoOS 27 Extreme is an Arch Linux system with Hyprland, a custom shell and
+      20 preinstalled applications. Calamares installs it from the live image without
+      a network connection.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="download.html">Download ISO1 Stable</a>
+      <a class="btn ghost" href="installation.html">Installation guide</a>
+      <a class="btn ghost" href="wiki.html">Questions &amp; wiki</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>20</b><span>integrated applications</span></div>
+      <div class="stat"><b>2.6 GiB</b><span>x86_64 live + install image</span></div>
+      <div class="stat"><b>0</b><span>network installs required</span></div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>What is in the image</h2>
+      <p class="sub">Every component is pre-installed and configured. Boot the live image, try the system, then install it with Calamares.</p>
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="tag">Desktop</div>
+          <h3>Hyprland + NicoOS shell</h3>
+          <p>Wayland compositor with a custom panel, launcher, notifications, media and workspace previews. Live session autologin, no password prompt.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Installer</div>
+          <h3>Calamares, fully offline</h3>
+          <p>The ISO carries the full root filesystem. Calamares unpacks it onto the target disk — partitioning, user setup and bootloader included.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Apps</div>
+          <h3>20 integrated applications</h3>
+          <p>Settings, storage, network, logs, files, terminal, backup, sharing, clipboard, theme, hardware, rollback, packages, updates, store and security.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Packages</div>
+          <h3>Octopi + Flatpak</h3>
+          <p>Octopi is the primary graphical pacman interface. KDE Discover is Flatpak-only, so native packages are never touched by accident.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Recovery</div>
+          <h3>Snapshots &amp; recovery tools</h3>
+          <p>Timeshift and Btrfs Assistant back NicoRollback. A dedicated SystemRescue GRUB entry can be downloaded and booted separately.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Security</div>
+          <h3>Firewall &amp; local admin</h3>
+          <p>firewalld is enabled, polkit agent runs in the session, and Cockpit is bound to loopback only for local administration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>ISO1 Stable</h2>
+      <p class="sub">First stable publication. The image is published on GitHub Releases; because it exceeds the 2 GiB per-asset limit it ships as four parts with a join script.</p>
+      <div class="notice ok">
+        <strong>SHA-256</strong> <code>0a9129cd7cd2e8c88af975c1e41f64b3ed67b741fd281f5a82220607330980ee</code>
+      </div>
+      <div class="card mt-18">
+        <h3>Download &amp; verify</h3>
+        <p>Four parts, the checksum file and <code>JOIN-AND-VERIFY.sh</code> are attached to the release.</p>
+        <p class="mt-14"><a class="btn primary" href="download.html">Get the image</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Community</h2>
+      <p class="sub">Documentation lives in the repository under <code>docs/wiki</code>; questions, bug reports and proposed changes go through GitHub.</p>
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Wiki</h3>
+          <p>Installation, FAQ, troubleshooting and release notes, maintained in the repository.</p>
+          <p class="mt-12"><a href="wiki.html">Documentation index <span aria-hidden="true">→</span></a></p>
+        </div>
+        <div class="card">
+          <h3>Ask a question</h3>
+          <p>GitHub Discussions is the place for questions, ideas and show-and-tell.</p>
+          <p class="mt-12"><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions" target="_blank" rel="noopener noreferrer">Discussions <span aria-hidden="true">↗</span></a></p>
+        </div>
+        <div class="card">
+          <h3>Report a bug</h3>
+          <p>Open an issue with the ISO version, hardware and the steps to reproduce.</p>
+          <p class="mt-12"><a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/issues" target="_blank" rel="noopener noreferrer">Issues <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NicoOS 27 Extreme — ISO1 Stable · GPL-3.0</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">Repository</a> ·
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Release</a> ·
+      <a href="wiki.html">Wiki</a> ·
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

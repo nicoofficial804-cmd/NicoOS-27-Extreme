@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known issues — NicoOS 27 Extreme</title>
+<meta name="description" content="Known issues and limitations of NicoOS 27 Extreme ISO1 Stable, with workarounds.">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NicoOS 27 Extreme">
+<meta property="og:title" content="Known issues — NicoOS 27 Extreme">
+<meta property="og:description" content="Known issues and limitations of NicoOS 27 Extreme ISO1 Stable, with workarounds.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">N27</span><span>NicoOS 27<small>Extreme</small></span></a>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="installation.html">Install</a>
+      <a href="release-notes.html">Release notes</a>
+      <a href="known-issues.html" aria-current="page">Known issues</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Documented limitations</span>
+    <h1>Known issues</h1>
+    <p class="sub">Behaviour that is intentional, environmental or a documented limitation of the current release.</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 class="sr-only">Documented limitations</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="tag">1 · Intended</div>
+          <h3>Autologin is live-only</h3>
+          <p><code>Relogin=true</code> applies to the live ISO. <code>nicoos-target-prepare</code> removes the file on the target, so installed systems ask for a password.</p>
+        </div>
+        <div class="card">
+          <div class="tag">2 · Limitation</div>
+          <h3>CopyQ uses XWayland</h3>
+          <p>CopyQ runs with <code>QT_QPA_PLATFORM=xcb</code>; history is only active while an XWayland window has focus. Native Wayland clipboard is <code>SUPER+V</code> in the shell.</p>
+        </div>
+        <div class="card">
+          <div class="tag">3 · Limitation</div>
+          <h3>Cockpit is loopback-only</h3>
+          <p>Bound to <code>127.0.0.1:9090</code> by design. Open <code>https://127.0.0.1:9090/</code> locally; it is not exposed to the network.</p>
+        </div>
+        <div class="card">
+          <div class="tag">4 · Limitation</div>
+          <h3>GNOME Control Center dependencies</h3>
+          <p>NicoSettings wraps <code>gnome-control-center 51.2.1</code> and pulls GNOME libraries even though no GNOME session runs.</p>
+        </div>
+        <div class="card">
+          <div class="tag">5 · Expected</div>
+          <h3><code>checkupdates</code> on live media</h3>
+          <p>Sync databases are not populated on the live ISO, so <code>checkupdates</code> cannot run. It works normally after installation.</p>
+        </div>
+        <div class="card">
+          <div class="tag">6 · Limitation</div>
+          <h3>SystemRescue not bundled</h3>
+          <p>The ~1.4 GB SystemRescue 13.03 image is downloaded on demand for the separate GRUB entry; it is not inside the ISO.</p>
+        </div>
+        <div class="card">
+          <div class="tag">7 · Limitation</div>
+          <h3>NicoWelcome settings</h3>
+          <p>Language, timezone and keyboard layout are applied through <code>pkexec</code> / <code>hyprctl</code> and are not all persisted across a full reboot outside the live environment.</p>
+        </div>
+        <div class="card">
+          <div class="tag">8 · Limitation</div>
+          <h3>Discover is Flatpak-only</h3>
+          <p>PackageKit is intentionally not installed. NicoStore shows Flatpak apps; use Octopi for native Arch packages.</p>
+        </div>
+        <div class="card">
+          <div class="tag">9 · Limitation</div>
+          <h3>No full GNOME session</h3>
+          <p>Control Center runs on Hyprland/Wayland and may fall back for GNOME-specific components. All standard panels are present.</p>
+        </div>
+        <div class="card">
+          <div class="tag">10 · Limitation</div>
+          <h3>Dolphin / Baloo indexing</h3>
+          <p>Baloo is an upstream dependency but is not explicitly configured, so metadata features that rely on its index may be limited.</p>
+        </div>
+        <div class="card">
+          <div class="tag">11 · Limitation</div>
+          <h3>CopyQ does not persist</h3>
+          <p>Clipboard state is lost when the greeter session ends or the system restarts; the XWayland clipboard context is not preserved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Reporting a new issue</h2>
+      <p class="sub">Include the ISO version (ISO1 Stable), SHA-256, hardware or VM configuration, and the steps to reproduce.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/issues/new" target="_blank" rel="noopener noreferrer">Open an issue <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/discussions" target="_blank" rel="noopener noreferrer">Ask in Discussions <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NicoOS 27 Extreme — ISO1 Stable · GPL-3.0</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme" target="_blank" rel="noopener noreferrer">Repository</a> ·
+      <a href="https://github.com/nicoofficial804-cmd/NicoOS-27-Extreme/releases/tag/ISO1-stable" target="_blank" rel="noopener noreferrer">Release</a> ·
+      <a href="wiki.html">Wiki</a> ·
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
