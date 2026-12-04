@@ -32,3 +32,16 @@ __pycache__/
 # Sito ufficiale: artefatto locale, escluso dal repository
 # (vedi official-site/README.md; pubblicare separatamente se richiesto)
 official-site/
+
+# Firmware UEFI modificabile
+OVMF_VARS.fd
+
+# Directory runtime (se generate dal sistema)
+dev/
+proc/
+sys/
+run/
+tmp/
+
+# File temporanei
+*.swp
